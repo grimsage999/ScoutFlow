@@ -295,6 +295,148 @@ export function registerRoutes(app: Express): Server {
     res.json({ conservative, realistic, optimistic });
   });
 
+  // Creator Lists endpoints
+  app.get("/api/lists", async (req, res) => {
+    const lists = await storage.getCreatorLists();
+    res.json(lists);
+  });
+
+  app.get("/api/lists/:id", async (req, res) => {
+    const list = await storage.getCreatorListById(req.params.id);
+    if (!list) return res.status(404).json({ error: "List not found" });
+    res.json(list);
+  });
+
+  app.post("/api/lists", async (req, res) => {
+    try {
+      const list = await storage.createCreatorList(req.body);
+      res.json(list);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to create list" });
+    }
+  });
+
+  app.patch("/api/lists/:id", async (req, res) => {
+    try {
+      const list = await storage.updateCreatorList(req.params.id, req.body);
+      res.json(list);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update list" });
+    }
+  });
+
+  app.delete("/api/lists/:id", async (req, res) => {
+    try {
+      await storage.deleteCreatorList(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete list" });
+    }
+  });
+
+  app.get("/api/lists/:id/creators", async (req, res) => {
+    const creators = await storage.getListCreators(req.params.id);
+    res.json(creators);
+  });
+
+  app.post("/api/lists/:id/creators", async (req, res) => {
+    try {
+      await storage.addCreatorToList(req.params.id, req.body.creatorId, req.body.position);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to add creator to list" });
+    }
+  });
+
+  app.delete("/api/lists/:listId/creators/:creatorId", async (req, res) => {
+    try {
+      await storage.removeCreatorFromList(req.params.listId, req.params.creatorId);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to remove creator from list" });
+    }
+  });
+
+  // Tags endpoints
+  app.get("/api/tags", async (req, res) => {
+    const tags = await storage.getTags();
+    res.json(tags);
+  });
+
+  app.post("/api/tags", async (req, res) => {
+    try {
+      const tag = await storage.createTag(req.body);
+      res.json(tag);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to create tag" });
+    }
+  });
+
+  app.delete("/api/tags/:id", async (req, res) => {
+    try {
+      await storage.deleteTag(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete tag" });
+    }
+  });
+
+  app.post("/api/creators/:id/tags", async (req, res) => {
+    try {
+      await storage.addTagToCreator(req.params.id, req.body.tagId);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to add tag to creator" });
+    }
+  });
+
+  app.delete("/api/creators/:creatorId/tags/:tagId", async (req, res) => {
+    try {
+      await storage.removeTagFromCreator(req.params.creatorId, req.params.tagId);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to remove tag from creator" });
+    }
+  });
+
+  app.get("/api/creators/:id/tags", async (req, res) => {
+    const tags = await storage.getCreatorTags(req.params.id);
+    res.json(tags);
+  });
+
+  // Webhook endpoints
+  app.get("/api/webhooks", async (req, res) => {
+    const webhooks = await storage.getWebhooks();
+    res.json(webhooks);
+  });
+
+  app.post("/api/webhooks", async (req, res) => {
+    try {
+      const webhook = await storage.createWebhook(req.body);
+      res.json(webhook);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to create webhook" });
+    }
+  });
+
+  app.patch("/api/webhooks/:id", async (req, res) => {
+    try {
+      const webhook = await storage.updateWebhook(req.params.id, req.body);
+      res.json(webhook);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update webhook" });
+    }
+  });
+
+  app.delete("/api/webhooks/:id", async (req, res) => {
+    try {
+      await storage.deleteWebhook(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete webhook" });
+    }
+  });
+
   const server = createServer(app);
   return server;
 }

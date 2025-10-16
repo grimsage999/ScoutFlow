@@ -122,6 +122,67 @@ export const offers = pgTable("offers", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+// Creator Lists table
+export const creatorLists = pgTable("creator_lists", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description"),
+  color: text("color"),
+  userId: varchar("user_id").references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// List-Creator junction table
+export const listCreators = pgTable("list_creators", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  listId: varchar("list_id").notNull().references(() => creatorLists.id, { onDelete: "cascade" }),
+  creatorId: varchar("creator_id").notNull().references(() => creators.id, { onDelete: "cascade" }),
+  position: integer("position").default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Tags table
+export const tags = pgTable("tags", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  color: text("color").notNull(),
+  userId: varchar("user_id").references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Creator-Tag junction table
+export const creatorTags = pgTable("creator_tags", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  creatorId: varchar("creator_id").notNull().references(() => creators.id, { onDelete: "cascade" }),
+  tagId: varchar("tag_id").notNull().references(() => tags.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Webhook Endpoints table
+export const webhookEndpoints = pgTable("webhook_endpoints", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  url: text("url").notNull(),
+  events: jsonb("events").$type<string[]>().default([]),
+  secret: text("secret"),
+  active: integer("active").notNull().default(1),
+  userId: varchar("user_id").references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Webhook Deliveries table (for tracking)
+export const webhookDeliveries = pgTable("webhook_deliveries", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  webhookId: varchar("webhook_id").notNull().references(() => webhookEndpoints.id, { onDelete: "cascade" }),
+  event: text("event").notNull(),
+  payload: jsonb("payload").$type<Record<string, any>>(),
+  response: text("response"),
+  statusCode: integer("status_code"),
+  success: integer("success").notNull().default(0),
+  attempts: integer("attempts").notNull().default(1),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 // Relations
 export const creatorsRelations = relations(creators, ({ one, many }) => ({
   score: one(scores, {
@@ -190,6 +251,59 @@ export const offersRelations = relations(offers, ({ one }) => ({
   }),
 }));
 
+export const creatorListsRelations = relations(creatorLists, ({ one, many }) => ({
+  user: one(users, {
+    fields: [creatorLists.userId],
+    references: [users.id],
+  }),
+  listCreators: many(listCreators),
+}));
+
+export const listCreatorsRelations = relations(listCreators, ({ one }) => ({
+  list: one(creatorLists, {
+    fields: [listCreators.listId],
+    references: [creatorLists.id],
+  }),
+  creator: one(creators, {
+    fields: [listCreators.creatorId],
+    references: [creators.id],
+  }),
+}));
+
+export const tagsRelations = relations(tags, ({ one, many }) => ({
+  user: one(users, {
+    fields: [tags.userId],
+    references: [users.id],
+  }),
+  creatorTags: many(creatorTags),
+}));
+
+export const creatorTagsRelations = relations(creatorTags, ({ one }) => ({
+  creator: one(creators, {
+    fields: [creatorTags.creatorId],
+    references: [creators.id],
+  }),
+  tag: one(tags, {
+    fields: [creatorTags.tagId],
+    references: [tags.id],
+  }),
+}));
+
+export const webhookEndpointsRelations = relations(webhookEndpoints, ({ one, many }) => ({
+  user: one(users, {
+    fields: [webhookEndpoints.userId],
+    references: [users.id],
+  }),
+  deliveries: many(webhookDeliveries),
+}));
+
+export const webhookDeliveriesRelations = relations(webhookDeliveries, ({ one }) => ({
+  webhook: one(webhookEndpoints, {
+    fields: [webhookDeliveries.webhookId],
+    references: [webhookEndpoints.id],
+  }),
+}));
+
 // Zod Schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
@@ -232,6 +346,37 @@ export const insertOfferSchema = createInsertSchema(offers).omit({
   createdAt: true,
 });
 
+export const insertCreatorListSchema = createInsertSchema(creatorLists).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertListCreatorSchema = createInsertSchema(listCreators).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertTagSchema = createInsertSchema(tags).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertCreatorTagSchema = createInsertSchema(creatorTags).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertWebhookEndpointSchema = createInsertSchema(webhookEndpoints).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertWebhookDeliverySchema = createInsertSchema(webhookDeliveries).omit({
+  id: true,
+  createdAt: true,
+});
+
 // TypeScript Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -255,6 +400,24 @@ export type InsertCampaignCreator = z.infer<typeof insertCampaignCreatorSchema>;
 
 export type Offer = typeof offers.$inferSelect;
 export type InsertOffer = z.infer<typeof insertOfferSchema>;
+
+export type CreatorList = typeof creatorLists.$inferSelect;
+export type InsertCreatorList = z.infer<typeof insertCreatorListSchema>;
+
+export type ListCreator = typeof listCreators.$inferSelect;
+export type InsertListCreator = z.infer<typeof insertListCreatorSchema>;
+
+export type Tag = typeof tags.$inferSelect;
+export type InsertTag = z.infer<typeof insertTagSchema>;
+
+export type CreatorTag = typeof creatorTags.$inferSelect;
+export type InsertCreatorTag = z.infer<typeof insertCreatorTagSchema>;
+
+export type WebhookEndpoint = typeof webhookEndpoints.$inferSelect;
+export type InsertWebhookEndpoint = z.infer<typeof insertWebhookEndpointSchema>;
+
+export type WebhookDelivery = typeof webhookDeliveries.$inferSelect;
+export type InsertWebhookDelivery = z.infer<typeof insertWebhookDeliverySchema>;
 
 // Tier color mapping
 export const TIER_COLORS = {

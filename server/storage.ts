@@ -7,6 +7,12 @@ import {
   campaignCreators, 
   scores, 
   offers,
+  creatorLists,
+  listCreators,
+  tags,
+  creatorTags,
+  webhookEndpoints,
+  webhookDeliveries,
   type Creator,
   type InsertCreator,
   type Search,
@@ -19,6 +25,12 @@ import {
   type InsertScore,
   type Offer,
   type InsertOffer,
+  type CreatorList,
+  type InsertCreatorList,
+  type Tag,
+  type InsertTag,
+  type WebhookEndpoint,
+  type InsertWebhookEndpoint,
 } from "@shared/schema";
 import { eq, desc, and, sql, inArray } from "drizzle-orm";
 
@@ -60,6 +72,30 @@ export interface IStorage {
   }>;
   getTierDistribution(): Promise<Array<{ name: string; value: number }>>;
   getOutreachFunnel(): Promise<Array<{ stage: string; count: number }>>;
+  
+  // Creator Lists
+  getCreatorLists(userId?: string): Promise<CreatorList[]>;
+  getCreatorListById(id: string): Promise<CreatorList | undefined>;
+  createCreatorList(list: InsertCreatorList): Promise<CreatorList>;
+  updateCreatorList(id: string, updates: Partial<InsertCreatorList>): Promise<CreatorList>;
+  deleteCreatorList(id: string): Promise<void>;
+  getListCreators(listId: string): Promise<Creator[]>;
+  addCreatorToList(listId: string, creatorId: string, position?: number): Promise<void>;
+  removeCreatorFromList(listId: string, creatorId: string): Promise<void>;
+  
+  // Tags
+  getTags(userId?: string): Promise<Tag[]>;
+  createTag(tag: InsertTag): Promise<Tag>;
+  deleteTag(id: string): Promise<void>;
+  addTagToCreator(creatorId: string, tagId: string): Promise<void>;
+  removeTagFromCreator(creatorId: string, tagId: string): Promise<void>;
+  getCreatorTags(creatorId: string): Promise<Tag[]>;
+  
+  // Webhooks
+  getWebhooks(userId?: string): Promise<WebhookEndpoint[]>;
+  createWebhook(webhook: InsertWebhookEndpoint): Promise<WebhookEndpoint>;
+  updateWebhook(id: string, updates: Partial<InsertWebhookEndpoint>): Promise<WebhookEndpoint>;
+  deleteWebhook(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -272,6 +308,151 @@ export class DatabaseStorage implements IStorage {
       stage: r.status,
       count: Number(r.count),
     }));
+  }
+
+  // Creator Lists
+  async getCreatorLists(userId?: string): Promise<CreatorList[]> {
+    let query = db.select().from(creatorLists);
+    
+    if (userId) {
+      query = query.where(eq(creatorLists.userId, userId)) as any;
+    }
+    
+    return query.orderBy(desc(creatorLists.createdAt));
+  }
+
+  async getCreatorListById(id: string): Promise<CreatorList | undefined> {
+    const result = await db.select().from(creatorLists).where(eq(creatorLists.id, id));
+    return result[0];
+  }
+
+  async createCreatorList(list: InsertCreatorList): Promise<CreatorList> {
+    const result = await db.insert(creatorLists).values(list).returning();
+    return result[0];
+  }
+
+  async updateCreatorList(id: string, updates: Partial<InsertCreatorList>): Promise<CreatorList> {
+    const result = await db
+      .update(creatorLists)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(creatorLists.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deleteCreatorList(id: string): Promise<void> {
+    await db.delete(creatorLists).where(eq(creatorLists.id, id));
+  }
+
+  async getListCreators(listId: string): Promise<Creator[]> {
+    const results = await db
+      .select({
+        creators: creators,
+      })
+      .from(listCreators)
+      .innerJoin(creators, eq(listCreators.creatorId, creators.id))
+      .where(eq(listCreators.listId, listId))
+      .orderBy(listCreators.position);
+    
+    return results.map(r => r.creators);
+  }
+
+  async addCreatorToList(listId: string, creatorId: string, position: number = 0): Promise<void> {
+    await db.insert(listCreators).values({
+      listId,
+      creatorId,
+      position,
+    });
+  }
+
+  async removeCreatorFromList(listId: string, creatorId: string): Promise<void> {
+    await db
+      .delete(listCreators)
+      .where(
+        and(
+          eq(listCreators.listId, listId),
+          eq(listCreators.creatorId, creatorId)
+        )
+      );
+  }
+
+  // Tags
+  async getTags(userId?: string): Promise<Tag[]> {
+    let query = db.select().from(tags);
+    
+    if (userId) {
+      query = query.where(eq(tags.userId, userId)) as any;
+    }
+    
+    return query.orderBy(desc(tags.createdAt));
+  }
+
+  async createTag(tag: InsertTag): Promise<Tag> {
+    const result = await db.insert(tags).values(tag).returning();
+    return result[0];
+  }
+
+  async deleteTag(id: string): Promise<void> {
+    await db.delete(tags).where(eq(tags.id, id));
+  }
+
+  async addTagToCreator(creatorId: string, tagId: string): Promise<void> {
+    await db.insert(creatorTags).values({
+      creatorId,
+      tagId,
+    });
+  }
+
+  async removeTagFromCreator(creatorId: string, tagId: string): Promise<void> {
+    await db
+      .delete(creatorTags)
+      .where(
+        and(
+          eq(creatorTags.creatorId, creatorId),
+          eq(creatorTags.tagId, tagId)
+        )
+      );
+  }
+
+  async getCreatorTags(creatorId: string): Promise<Tag[]> {
+    const results = await db
+      .select({
+        tags: tags,
+      })
+      .from(creatorTags)
+      .innerJoin(tags, eq(creatorTags.tagId, tags.id))
+      .where(eq(creatorTags.creatorId, creatorId));
+    
+    return results.map(r => r.tags);
+  }
+
+  // Webhooks
+  async getWebhooks(userId?: string): Promise<WebhookEndpoint[]> {
+    let query = db.select().from(webhookEndpoints);
+    
+    if (userId) {
+      query = query.where(eq(webhookEndpoints.userId, userId)) as any;
+    }
+    
+    return query.orderBy(desc(webhookEndpoints.createdAt));
+  }
+
+  async createWebhook(webhook: InsertWebhookEndpoint): Promise<WebhookEndpoint> {
+    const result = await db.insert(webhookEndpoints).values(webhook).returning();
+    return result[0];
+  }
+
+  async updateWebhook(id: string, updates: Partial<InsertWebhookEndpoint>): Promise<WebhookEndpoint> {
+    const result = await db
+      .update(webhookEndpoints)
+      .set(updates)
+      .where(eq(webhookEndpoints.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deleteWebhook(id: string): Promise<void> {
+    await db.delete(webhookEndpoints).where(eq(webhookEndpoints.id, id));
   }
 }
 
