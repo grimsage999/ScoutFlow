@@ -247,6 +247,30 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  app.patch("/api/campaigns/:id", async (req, res) => {
+    try {
+      const campaign = await storage.getCampaignById(req.params.id);
+      if (!campaign) return res.status(404).json({ error: "Campaign not found" });
+      
+      const oldStatus = campaign.status;
+      const updates = insertCampaignSchema.partial().parse(req.body);
+      const updatedCampaign = await storage.updateCampaign(req.params.id, updates);
+      
+      // Trigger webhook if status changed
+      if (updates.status && updates.status !== oldStatus) {
+        const { notifyCampaignStatusChange } = await import("./webhooks");
+        await notifyCampaignStatusChange(req.params.id, oldStatus, updates.status, campaign.userId || undefined);
+      }
+      
+      res.json(updatedCampaign);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors });
+      }
+      res.status(500).json({ error: "Failed to update campaign" });
+    }
+  });
+
   app.get("/api/campaigns/:id/creators", async (req, res) => {
     const creators = await storage.getCampaignCreators(req.params.id);
     res.json(creators);
