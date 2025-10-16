@@ -14,6 +14,7 @@ import CreatorProfile from "@/pages/creator-profile";
 import Campaigns from "@/pages/campaigns";
 import CampaignDetail from "@/pages/campaign-detail";
 import OfferCalculator from "@/pages/offer-calculator";
+import ListsPage from "@/pages/lists";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -23,6 +24,7 @@ function Router() {
       <Route path="/search" component={SearchPage} />
       <Route path="/searches/:id" component={SearchResults} />
       <Route path="/creators/:id" component={CreatorProfile} />
+      <Route path="/lists" component={ListsPage} />
       <Route path="/campaigns" component={Campaigns} />
       <Route path="/campaigns/:id" component={CampaignDetail} />
       <Route path="/calculator" component={OfferCalculator} />

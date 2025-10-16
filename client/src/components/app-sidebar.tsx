@@ -1,4 +1,4 @@
-import { Home, Search, Users, Briefcase, Calculator, Settings } from "lucide-react";
+import { Home, Search, Users, Briefcase, Calculator, Settings, Folder } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import {
   Sidebar,
@@ -25,10 +25,10 @@ const menuItems = [
     testId: "link-search",
   },
   {
-    title: "Creators",
-    url: "/creators",
-    icon: Users,
-    testId: "link-creators",
+    title: "Lists & Tags",
+    url: "/lists",
+    icon: Folder,
+    testId: "link-lists",
   },
   {
     title: "Campaigns",
