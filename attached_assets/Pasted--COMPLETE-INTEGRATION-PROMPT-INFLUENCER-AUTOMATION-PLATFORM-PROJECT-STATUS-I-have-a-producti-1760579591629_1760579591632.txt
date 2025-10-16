@@ -1,0 +1,4183 @@
+🚀 COMPLETE INTEGRATION PROMPT: INFLUENCER AUTOMATION PLATFORM
+
+📦 PROJECT STATUS
+
+I have a production-ready backend foundation for an Influencer Outreach Automation Platform delivered as influencer-automation.tar.gz. The backend includes:
+
+✅ Complete Database Schema (Prisma) - 7 models, 6 enums
+✅ 100-Point Moneyball Scoring System - 4 categories, red flag detection
+✅ YouTube & Twitch API Integrations - Fully working with real APIs
+✅ Offer Calculator & ROI Projections - CPV/CPM models, 3 scenarios
+✅ Core API Routes - auth, search, creators, campaigns, offers/calculate
+✅ Comprehensive Documentation - README, SETUP, PROJECT_SUMMARY, FILE_MANIFEST
+
+What's Missing: Complete frontend UI to connect to the existing backend APIs.
+
+🎯 YOUR MISSION
+
+Extract, integrate, and complete the full-stack application by:
+
+1.
+Importing the existing backend files from the archive
+
+2.
+Building the complete frontend using Next.js 14 + shadcn/ui
+
+3.
+Connecting frontend to existing and new API endpoints
+
+4.
+Implementing TikTok & Instagram with mock data (MVP approach)
+
+5.
+Deploying to Replit with production-ready configuration
+
+🔧 TECHNICAL REQUIREMENTS
+
+•
+Framework: Next.js 14 (App Router)
+
+•
+UI Library: shadcn/ui components
+
+•
+Authentication: NextAuth/JWT (existing setup)
+
+•
+State Management: TanStack React Query
+
+•
+Charts: Recharts
+
+•
+Forms: React Hook Form + Zod validation
+
+•
+Drag & Drop: @dnd-kit (for Kanban board)
+
+•
+Deployment: Replit (primary), Vercel-compatible
+
+📋 STEP-BY-STEP INSTRUCTIONS
+
+
+
+
+STEP 1: Extract & Setup Project
+
+Bash
+
+
+# Extract the archive
+tar -xzf influencer-automation.tar.gz
+
+# Navigate to project
+cd influencer-automation
+
+# Install all dependencies
+pnpm install
+
+# Install additional frontend dependencies
+pnpm add react-hook-form @hookform/resolvers recharts @dnd-kit/core @dnd-kit/sortable jspdf papaparse date-fns
+
+# Initialize shadcn/ui
+npx shadcn-ui@latest init
+
+# Add all required shadcn/ui components
+npx shadcn-ui@latest add button card input badge table dialog dropdown-menu sheet command avatar separator label switch textarea tooltip calendar popover select toast tabs progress slider alert accordion
+
+
+Review existing documentation:
+
+•
+README.md - Project overview and features
+
+•
+SETUP.md - Detailed setup and deployment guide
+
+•
+PROJECT_SUMMARY.md - Implementation details & roadmap
+
+•
+FILE_MANIFEST.md - Complete file inventory
+
+
+
+
+STEP 2: Environment Configuration
+
+Create .env file based on .env.example:
+
+Plain Text
+
+
+# Database (Use Replit PostgreSQL or external service)
+DATABASE_URL="postgresql://user:password@host:5432/influencer_db?schema=public"
+
+# Redis (Optional for background jobs)
+REDIS_URL="redis://localhost:6379"
+
+# JWT Authentication
+JWT_SECRET="generate-a-strong-random-secret-key-here"
+NEXTAUTH_SECRET="another-strong-random-secret-key"
+NEXTAUTH_URL="http://localhost:3000"
+
+# Platform API Keys
+YOUTUBE_API_KEY="your-youtube-data-api-v3-key"
+TWITCH_CLIENT_ID="your-twitch-client-id"
+TWITCH_CLIENT_SECRET="your-twitch-client-secret"
+
+# TikTok & Instagram (Mock data for MVP)
+TIKTOK_API_KEY="mock-key-not-required-for-mvp"
+INSTAGRAM_ACCESS_TOKEN="mock-token-not-required-for-mvp"
+
+# App Configuration
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
+NODE_ENV="development"
+PORT=3000
+
+
+For Replit deployment:
+
+•
+Use Replit Secrets for environment variables
+
+•
+Connect to Replit PostgreSQL or external database (Neon, Supabase)
+
+•
+Redis is optional for MVP
+
+
+
+
+STEP 3: Database Initialization
+
+Bash
+
+
+# Generate Prisma client
+pnpm prisma:generate
+
+# Run database migrations
+pnpm prisma:migrate
+
+# (Optional) Seed with sample data
+pnpm prisma:seed
+
+
+
+
+
+STEP 4: Build Complete Frontend
+
+🎨 DESIGN SYSTEM GUIDELINES
+
+Use these consistent patterns across all pages:
+
+Colors
+
+•
+Primary: Blue (#3B82F6) - Main actions, links
+
+•
+Success: Green (#10B981) - Positive metrics, success states
+
+•
+Warning: Yellow (#F59E0B) - Warnings, moderate risk
+
+•
+Danger: Red (#EF4444) - Errors, high risk, red flags
+
+•
+Tier Colors:
+
+•
+S-Tier: Purple (#A855F7)
+
+•
+A-Tier: Blue (#3B82F6)
+
+•
+B-Tier: Green (#10B981)
+
+•
+C-Tier: Yellow (#F59E0B)
+
+•
+D-Tier: Red (#EF4444)
+
+
+
+Typography
+
+•
+Page Headings: font-bold text-3xl
+
+•
+Section Headings: font-semibold text-xl
+
+•
+Body Text: text-gray-700
+
+•
+Captions: text-sm text-gray-500
+
+•
+Numbers/Stats: font-mono font-semibold
+
+Spacing
+
+•
+Page Padding: p-8
+
+•
+Card Padding: p-6
+
+•
+Gap Between Elements: gap-4
+
+•
+Section Margins: mb-8
+
+Components
+
+•
+Use shadcn/ui components for consistency
+
+•
+Add hover states with hover: utilities
+
+•
+Include loading skeletons for async data
+
+•
+Show error states with helpful messages
+
+•
+Add tooltips for complex features
+
+
+
+
+🚀 QUICK START (30-MINUTE MVP)
+
+Build these 3 pages first to get a working demo:
+
+1.
+Dashboard (/dashboard/page.tsx) - Basic stats and overview
+
+2.
+Search & Discovery (/search/page.tsx) - Form to create searches
+
+3.
+Search Results (/search/[id]/page.tsx) - Display found creators
+
+This provides a functional core to iterate on and test the backend integration.
+
+
+
+
+📊 FRONTEND PAGES TO CREATE (PRIORITIZED)
+
+🔥 CRITICAL (MVP) - Build These First
+
+1. Dashboard (/dashboard/page.tsx)
+
+Purpose: Main overview of the platform with key metrics and quick actions.
+
+Components Needed:
+
+TypeScript
+
+
+<DashboardLayout>
+  <OverviewStats /> {/* 4 stat cards */}
+  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <RecentSearches />
+    <ActiveCampaigns />
+  </div>
+  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <TierDistributionChart />
+    <OutreachFunnelChart />
+  </div>
+  <QuickActions /> {/* New Search, New Campaign buttons */}
+</DashboardLayout>
+
+
+<OverviewStats> - 4 Stat Cards:
+
+•
+Total Creators Found (with trend indicator)
+
+•
+Active Campaigns (with status breakdown)
+
+•
+Outreach Conversion Rate (percentage)
+
+•
+Total Projected ROI (currency with growth indicator)
+
+<RecentSearches> - Table:
+
+•
+Columns: Keywords, Platforms, Creators Found, Date, Status
+
+•
+Click to view results
+
+•
+Limit to 5 most recent
+
+<ActiveCampaigns> - Campaign Cards:
+
+•
+Campaign name, game name
+
+•
+Status badge
+
+•
+Progress bar (outreach funnel)
+
+•
+Quick view button
+
+<TierDistributionChart> - Pie/Donut Chart:
+
+•
+S-Tier, A-Tier, B-Tier, C-Tier, D-Tier counts
+
+•
+Color-coded by tier colors
+
+•
+Click to filter creators by tier
+
+<OutreachFunnelChart> - Bar Chart:
+
+•
+Stages: Identified → Contacted → Responded → Signed
+
+•
+Show conversion rates between stages
+
+API Calls:
+
+TypeScript
+
+
+// Create these new API routes:
+GET /api/analytics/overview
+  Returns: {
+    totalCreators: number,
+    activeCampaigns: number,
+    conversionRate: number,
+    totalROI: number
+  }
+
+GET /api/search?limit=5&sort=recent
+  Returns: Search[]
+
+GET /api/campaigns?status=ACTIVE&limit=3
+  Returns: Campaign[]
+
+
+Implementation Notes:
+
+•
+Use React Query for data fetching
+
+•
+Show loading skeletons while fetching
+
+•
+Add refresh button to reload data
+
+•
+Make stat cards clickable to navigate to detail pages
+
+
+
+
+2. Search & Discovery (/search/page.tsx)
+
+Purpose: Create new creator searches with advanced filtering.
+
+Components Needed:
+
+TypeScript
+
+
+<SearchLayout>
+  <SearchForm onSubmit={handleSearch} />
+  <SearchHistory searches={recentSearches} />
+  <QuickFilters templates={searchTemplates} />
+</SearchLayout>
+
+
+<SearchForm> Fields:
+
+1.
+Keywords Input:
+
+•
+Multi-tag input (e.g., "Minecraft", "FPS", "Survival")
+
+•
+Autocomplete suggestions
+
+•
+Min 1 keyword required
+
+
+
+2.
+Platform Selection:
+
+•
+Checkboxes: YouTube, Twitch, TikTok, Instagram
+
+•
+Multi-select (at least 1 required)
+
+•
+Show platform icons
+
+
+
+3.
+Advanced Filters (Collapsible):
+
+•
+Min Followers (number input with formatter: 1K, 10K, 100K)
+
+•
+Max Followers (number input)
+
+•
+Min Engagement Rate (percentage slider: 0-20%)
+
+•
+Language (dropdown: English, Spanish, etc.)
+
+•
+Region (dropdown: US, UK, etc.)
+
+•
+Target Game (optional text input)
+
+
+
+4.
+Actions:
+
+•
+"Start Search" button (primary, large)
+
+•
+"Save as Template" button (secondary)
+
+•
+"Clear" button
+
+
+
+<SearchHistory> Table:
+
+•
+Columns: Date, Keywords, Platforms, Status, Creators Found, Actions
+
+•
+Status badges: Pending, Processing, Completed, Failed
+
+•
+Actions: View Results, Re-run, Delete
+
+•
+Pagination (10 per page)
+
+<QuickFilters> - Pre-set Templates:
+
+•
+"Top Minecraft YouTubers (10K-100K)"
+
+•
+"Rising Twitch Streamers (1K-10K)"
+
+•
+"TikTok Gaming Creators (50K+)"
+
+•
+Click to auto-fill form
+
+API Calls:
+
+TypeScript
+
+
+POST /api/search
+  Body: {
+    keywords: string[],
+    platforms: Platform[],
+    minFollowers?: number,
+    maxFollowers?: number,
+    minEngagementRate?: number,
+    targetGame?: string,
+    targetLanguage?: string,
+    targetRegion?: string
+  }
+  Returns: {
+    searchId: string,
+    status: 'PENDING' | 'PROCESSING'
+  }
+
+GET /api/search
+  Returns: Search[]
+
+
+Form Validation (Zod Schema):
+
+TypeScript
+
+
+const searchSchema = z.object({
+  keywords: z.array(z.string()).min(1, "At least 1 keyword required"),
+  platforms: z.array(z.enum(['YOUTUBE', 'TWITCH', 'TIKTOK', 'INSTAGRAM'])).min(1),
+  minFollowers: z.number().optional(),
+  maxFollowers: z.number().optional(),
+  minEngagementRate: z.number().min(0).max(100).optional(),
+  targetGame: z.string().optional(),
+  targetLanguage: z.string().optional(),
+  targetRegion: z.string().optional(),
+});
+
+
+Implementation Notes:
+
+•
+Use React Hook Form + Zod
+
+•
+Show real-time validation errors
+
+•
+Disable submit while processing
+
+•
+Redirect to results page after search starts
+
+•
+Show toast notification on success/error
+
+
+
+
+3. Search Results (/search/[id]/page.tsx)
+
+Purpose: Display creators found from a specific search with filtering and sorting.
+
+Components Needed:
+
+TypeScript
+
+
+<SearchResultsLayout>
+  <SearchStatusBanner status={search.status} />
+  <FilterPanel filters={filters} onFilterChange={setFilters} />
+  <CreatorTable creators={filteredCreators} onSelectCreator={handleSelect} />
+  <BulkActions selectedIds={selectedCreators} />
+  <Pagination page={page} total={total} onPageChange={setPage} />
+</SearchResultsLayout>
+
+
+<SearchStatusBanner>:
+
+•
+Pending/Processing: Yellow banner with spinner, "Search in progress... Found X creators so far"
+
+•
+Completed: Green banner, "Search completed. Found X creators."
+
+•
+Failed: Red banner, "Search failed. [Error message]"
+
+•
+Auto-refresh every 5 seconds if status is Processing
+
+<CreatorTable> Columns:
+
+Column
+Content
+Sortable
+Select
+Checkbox
+No
+Creator
+Avatar + Name + Username
+Yes
+Platform
+Badge with icon
+Yes
+Followers
+Formatted number (1.2M, 45K)
+Yes
+Engagement Rate
+Percentage with color indicator
+Yes
+Score
+0-100 with color bar
+Yes
+Tier
+Badge (S/A/B/C/D)
+Yes
+Actions
+View Profile, Add to Campaign, Generate Offer
+No
+
+
+Engagement Rate Color Indicators:
+
+•
+Excellent (>5% YouTube, >8% Twitch): Green
+
+•
+Good (3-5% YouTube, 5-8% Twitch): Yellow
+
+•
+Average (<3% YouTube, <5% Twitch): Orange
+
+•
+Poor (<2%): Red
+
+Score Color Coding:
+
+•
+85-100 (S-Tier): Purple
+
+•
+70-84 (A-Tier): Blue
+
+•
+55-69 (B-Tier): Green
+
+•
+40-54 (C-Tier): Yellow
+
+•
+0-39 (D-Tier): Red
+
+<FilterPanel> Options:
+
+•
+Tier Filter: Multi-select (S, A, B, C, D)
+
+•
+Score Range: Dual slider (0-100)
+
+•
+Platform Filter: Multi-select
+
+•
+Min Followers: Number input
+
+•
+Sort By: Dropdown (Score, ER, Followers, Name)
+
+•
+Sort Order: Toggle (Asc/Desc)
+
+•
+"Reset Filters" button
+
+<BulkActions> (shown when creators selected):
+
+•
+"Add to Campaign" (opens campaign selector modal)
+
+•
+"Export CSV" (downloads selected creators)
+
+•
+"Generate Offers" (batch offer generation)
+
+•
+"Select All" / "Deselect All" buttons
+
+API Calls:
+
+TypeScript
+
+
+GET /api/search/:id
+  Returns: Search
+
+GET /api/search/:id/creators?page=1&limit=20&tier=PRIORITY&platform=YOUTUBE&sort=score&order=desc
+  Returns: {
+    creators: Creator[],
+    total: number,
+    page: number,
+    limit: number
+  }
+
+// Create this new route:
+POST /api/creators/bulk-export
+  Body: { creatorIds: string[] }
+  Returns: CSV file download
+
+
+Real-time Updates:
+
+•
+Poll GET /api/search/:id every 5 seconds if status is PROCESSING
+
+•
+Update creator count in real-time
+
+•
+Show progress indicator
+
+Implementation Notes:
+
+•
+Use React Query with polling for status updates
+
+•
+Implement client-side filtering for better UX
+
+•
+Add loading skeletons for table rows
+
+•
+Make table rows clickable to view profile
+
+•
+Add keyboard shortcuts (Ctrl+A for select all)
+
+
+
+
+4. Creator Profile (/creators/[id]/page.tsx)
+
+Purpose: Detailed view of a single creator with comprehensive metrics, score breakdown, and content analysis.
+
+Layout Structure:
+
+TypeScript
+
+
+<CreatorProfileLayout>
+  <ProfileHeader creator={creator} />
+  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div className="lg:col-span-2">
+      <ScoreBreakdownCard breakdown={creator.scoreBreakdown} />
+      <RecentPostsGrid posts={creator.recentPosts} />
+      <PerformanceCharts data={creator.performanceData} />
+    </div>
+    <div>
+      <ContactInfoCard contact={creator.contactInfo} />
+      <RedFlagsCard flags={creator.redFlags} />
+      <SponsorshipsCard sponsorships={creator.sponsorships} />
+      <NotesCard creatorId={creator.id} />
+    </div>
+  </div>
+</CreatorProfileLayout>
+
+
+<ProfileHeader> Components:
+
+1.
+Left Section:
+
+•
+Large avatar (128x128)
+
+•
+Creator name (h1, bold)
+
+•
+Username (@handle)
+
+•
+Platform badges (with icons)
+
+•
+Join date / Account age
+
+
+
+2.
+Center Section (Stats):
+
+•
+Followers (formatted, with icon)
+
+•
+Total Posts/Videos
+
+•
+Avg Views per Post
+
+•
+Avg Engagement Rate (with color)
+
+•
+Last Post Date (relative time)
+
+
+
+3.
+Right Section:
+
+•
+Large Score Display:
+
+•
+Circular progress gauge (0-100)
+
+•
+Color-coded by tier
+
+•
+Large number in center
+
+
+
+•
+Tier Badge: Large, prominent (S/A/B/C/D)
+
+•
+Action Buttons:
+
+•
+"Generate Offer" (primary)
+
+•
+"Add to Campaign" (secondary)
+
+•
+"Refresh Data" (icon button)
+
+•
+"Export Profile" (icon button)
+
+
+
+
+
+<ScoreBreakdownCard> - Expandable Accordion:
+
+TypeScript
+
+
+<Card>
+  <CardHeader>
+    <h2>Score Breakdown</h2>
+    <p className="text-sm text-gray-500">Total: {score}/100</p>
+  </CardHeader>
+  <CardContent>
+    <Accordion type="multiple">
+      <AccordionItem value="fit">
+        <AccordionTrigger>
+          <div className="flex justify-between w-full">
+            <span>Fit & Relevance</span>
+            <span className="font-semibold">{fitScore}/25</span>
+          </div>
+        </AccordionTrigger>
+        <AccordionContent>
+          <div className="space-y-2">
+            <ScoreItem label="Game Specialization" score={10} max={10} />
+            <ScoreItem label="Content Format" score={7} max={8} />
+            <ScoreItem label="Language/Region Match" score={5} max={7} />
+          </div>
+        </AccordionContent>
+      </AccordionItem>
+      
+      {/* Repeat for other categories */}
+    </Accordion>
+  </CardContent>
+</Card>
+
+
+<ScoreItem> Component:
+
+•
+Label (left)
+
+•
+Score/Max (right)
+
+•
+Progress bar (color-coded: green if good, yellow if average, red if poor)
+
+•
+Tooltip with explanation
+
+Score Categories:
+
+1.
+Fit & Relevance (0-25):
+
+•
+Game Specialization (0-10)
+
+•
+Content Format (0-8)
+
+•
+Language/Region Match (0-7)
+
+
+
+2.
+Performance Quality (0-30):
+
+•
+Engagement Rate (0-15)
+
+•
+View Performance (0-15)
+
+
+
+3.
+Consistency & Momentum (0-15):
+
+•
+Recent Activity (0-8)
+
+•
+Performance Trend (0-7)
+
+
+
+4.
+Practicality & Risk (0-30):
+
+•
+Accessibility (0-10)
+
+•
+Sponsor Saturation (0-10)
+
+•
+Red Flags (penalty, shown in red)
+
+
+
+<RecentPostsGrid> - Last 10 Posts:
+
+TypeScript
+
+
+<Card>
+  <CardHeader>
+    <h2>Recent Posts</h2>
+  </CardHeader>
+  <CardContent>
+    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      {posts.map(post => (
+        <PostCard key={post.id} post={post} />
+      ))}
+    </div>
+  </CardContent>
+</Card>
+
+
+<PostCard> Components:
+
+•
+Thumbnail image (16:9 ratio)
+
+•
+Title (truncated to 2 lines)
+
+•
+Published date (relative)
+
+•
+Stats row:
+
+•
+Views (formatted)
+
+•
+Likes (formatted)
+
+•
+Engagement Rate (percentage, color-coded)
+
+
+
+•
+Click to open post URL in new tab
+
+<PerformanceCharts> - Recharts:
+
+1.
+Engagement Rate Trend (Line Chart):
+
+•
+X-axis: Date (last 30 days)
+
+•
+Y-axis: Engagement Rate (%)
+
+•
+Show average line
+
+•
+Color: Blue
+
+
+
+2.
+View Count Trend (Line Chart):
+
+•
+X-axis: Date (last 30 days)
+
+•
+Y-axis: Views
+
+•
+Show average line
+
+•
+Color: Green
+
+
+
+3.
+Post Frequency (Bar Chart):
+
+•
+X-axis: Week number
+
+•
+Y-axis: Posts count
+
+•
+Last 12 weeks
+
+•
+Color: Purple
+
+
+
+<ContactInfoCard>:
+
+•
+Email (with copy button)
+
+•
+Website/Link (clickable)
+
+•
+Social media links
+
+•
+"Contact" button (opens email client)
+
+•
+Last updated date
+
+<RedFlagsCard>:
+
+TypeScript
+
+
+<Card>
+  <CardHeader>
+    <h2>Red Flags</h2>
+    <Badge variant={flags.length > 0 ? "destructive" : "success"}>
+      {flags.length} Detected
+    </Badge>
+  </CardHeader>
+  <CardContent>
+    {flags.length === 0 ? (
+      <p className="text-sm text-gray-500">No red flags detected</p>
+    ) : (
+      <div className="space-y-2">
+        {flags.map(flag => (
+          <Alert key={flag} variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>{flag}</AlertDescription>
+          </Alert>
+        ))}
+      </div>
+    )}
+  </CardContent>
+</Card>
+
+
+Red Flag Types:
+
+•
+Fake Engagement Detected
+
+•
+Inactive Creator (>30 days)
+
+•
+Controversial Content Warning
+
+•
+Inconsistent Performance
+
+•
+Over-Saturated with Sponsors
+
+<SponsorshipsCard>:
+
+•
+List of detected sponsor brands
+
+•
+Source indicator (bio, video description, etc.)
+
+•
+Date detected
+
+•
+"View Evidence" link
+
+<NotesCard> - Editable:
+
+•
+Text area for internal notes
+
+•
+Auto-save on blur
+
+•
+Character count
+
+•
+Last updated timestamp
+
+API Calls:
+
+TypeScript
+
+
+// Create these new routes:
+GET /api/creators/:id
+  Returns: Creator (full profile with all data)
+
+POST /api/creators/:id/refresh
+  Body: {}
+  Returns: { message: "Refresh started", jobId: string }
+
+PUT /api/creators/:id/notes
+  Body: { notes: string }
+  Returns: { success: boolean }
+
+GET /api/creators/:id/performance
+  Returns: {
+    engagementTrend: Array<{ date: string, rate: number }>,
+    viewTrend: Array<{ date: string, views: number }>,
+    postFrequency: Array<{ week: string, count: number }>
+  }
+
+
+Implementation Notes:
+
+•
+Use React Query for data fetching
+
+•
+Implement optimistic updates for notes
+
+•
+Add loading states for refresh action
+
+•
+Make charts responsive
+
+•
+Add export to PDF functionality
+
+•
+Show toast on successful actions
+
+
+
+
+⭐ HIGH PRIORITY - Build After MVP
+
+5. Campaigns List (/campaigns/page.tsx)
+
+Purpose: Manage all campaigns with overview cards and quick actions.
+
+Components:
+
+TypeScript
+
+
+<CampaignsLayout>
+  <PageHeader>
+    <h1>Campaigns</h1>
+    <Button onClick={handleCreateCampaign}>Create Campaign</Button>
+  </PageHeader>
+  <CampaignFilters filters={filters} onChange={setFilters} />
+  <CampaignGrid campaigns={filteredCampaigns} />
+</CampaignsLayout>
+
+
+<CampaignCard> Layout:
+
+TypeScript
+
+
+<Card>
+  <CardHeader>
+    <div className="flex justify-between items-start">
+      <div>
+        <h3 className="font-semibold">{campaign.name}</h3>
+        <p className="text-sm text-gray-500">{campaign.gameName}</p>
+      </div>
+      <Badge variant={statusVariant}>{campaign.status}</Badge>
+    </div>
+  </CardHeader>
+  <CardContent>
+    <div className="space-y-3">
+      <StatsRow>
+        <Stat label="Outreaches" value={campaign.totalOutreach} />
+        <Stat label="Signed" value={campaign.signedCount} />
+        <Stat label="Spend" value={formatCurrency(campaign.totalSpend)} />
+      </StatsRow>
+      <ProgressBar 
+        label="Conversion Funnel"
+        stages={[
+          { label: 'Contacted', value: campaign.contactedCount },
+          { label: 'Responded', value: campaign.respondedCount },
+          { label: 'Signed', value: campaign.signedCount }
+        ]}
+      />
+      <div className="flex gap-2">
+        <Button variant="outline" size="sm" onClick={() => router.push(`/campaigns/${campaign.id}`)}>
+          View Details
+        </Button>
+        <Button variant="ghost" size="sm" onClick={handleEdit}>
+          Edit
+        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="sm">
+              <MoreVertical className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem onClick={handlePause}>
+              {campaign.status === 'ACTIVE' ? 'Pause' : 'Resume'}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={handleComplete}>Complete</DropdownMenuItem>
+            <DropdownMenuItem onClick={handleDelete} className="text-red-600">
+              Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </div>
+  </CardContent>
+</Card>
+
+
+<CampaignFilters>:
+
+•
+Status: All, Active, Paused, Completed
+
+•
+Sort by: Date Created, Name, Budget, Outreach Count
+
+•
+Search by name
+
+Create Campaign Modal:
+
+TypeScript
+
+
+<Dialog>
+  <DialogContent>
+    <DialogHeader>
+      <DialogTitle>Create New Campaign</DialogTitle>
+    </DialogHeader>
+    <Form>
+      <FormField name="name" label="Campaign Name" required />
+      <FormField name="gameName" label="Game Name" />
+      <FormField name="targetCPV" label="Target CPV ($)" type="number" />
+      <FormField name="targetCPM" label="Target CPM ($)" type="number" />
+      <FormField name="budget" label="Budget ($)" type="number" />
+    </Form>
+    <DialogFooter>
+      <Button variant="outline" onClick={handleCancel}>Cancel</Button>
+      <Button onClick={handleCreate}>Create Campaign</Button>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>
+
+
+API Calls:
+
+TypeScript
+
+
+GET /api/campaigns?status=ACTIVE
+  Returns: Campaign[]
+
+POST /api/campaigns
+  Body: {
+    name: string,
+    gameName?: string,
+    targetCPV?: number,
+    targetCPM?: number,
+    budget?: number
+  }
+  Returns: Campaign
+
+PUT /api/campaigns/:id
+  Body: Partial<Campaign>
+  Returns: Campaign
+
+DELETE /api/campaigns/:id
+  Returns: { success: boolean }
+
+
+
+
+
+6. Campaign Detail (/campaigns/[id]/page.tsx)
+
+Purpose: Manage single campaign, view outreaches, and track performance.
+
+Layout:
+
+TypeScript
+
+
+<CampaignDetailLayout>
+  <CampaignHeader campaign={campaign} onUpdate={handleUpdate} />
+  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div className="lg:col-span-2">
+      <CampaignSettings campaign={campaign} onSave={handleSaveSettings} />
+      <OutreachTable outreaches={outreaches} onUpdateStatus={handleStatusUpdate} />
+    </div>
+    <div>
+      <CampaignStats stats={campaignStats} />
+      <ConversionFunnelChart data={funnelData} />
+      <ROIProjectionChart data={roiData} />
+    </div>
+  </div>
+</CampaignDetailLayout>
+
+
+<CampaignHeader>:
+
+•
+Campaign name (editable inline)
+
+•
+Game name, status badge
+
+•
+Actions: Edit, Pause/Resume, Complete, Delete, Export Report
+
+<CampaignSettings> Card:
+
+TypeScript
+
+
+<Card>
+  <CardHeader>
+    <h2>Campaign Settings</h2>
+  </CardHeader>
+  <CardContent>
+    <Form>
+      <FormField name="targetCPV" label="Target CPV ($)" value={campaign.targetCPV} />
+      <FormField name="targetCPM" label="Target CPM ($)" value={campaign.targetCPM} />
+      <FormField name="budget" label="Budget ($)" value={campaign.budget} />
+      <div className="mt-2">
+        <Label>Budget Progress</Label>
+        <Progress value={(campaign.totalSpend / campaign.budget) * 100} />
+        <p className="text-sm text-gray-500 mt-1">
+          ${formatNumber(campaign.totalSpend)} / ${formatNumber(campaign.budget)} spent
+        </p>
+      </div>
+      <Button onClick={handleSave}>Save Changes</Button>
+    </Form>
+  </CardContent>
+</Card>
+
+
+<OutreachTable> Columns:
+
+Column
+Content
+Sortable
+Creator
+Avatar + Name
+Yes
+Tier
+Badge
+Yes
+Offer
+Currency
+Yes
+Expected Views
+Formatted number
+Yes
+Status
+Dropdown selector
+No
+Actions
+View Proposal, Add Notes
+No
+
+
+Status Dropdown:
+
+•
+New
+
+•
+Contacted
+
+•
+Responded
+
+•
+Negotiating
+
+•
+Signed
+
+•
+Declined
+
+•
+Unresponsive
+
+Bulk Actions:
+
+•
+Select multiple outreaches
+
+•
+"Update Status" (batch update)
+
+•
+"Export CSV"
+
+•
+"Send Follow-ups"
+
+<CampaignStats> Card:
+
+•
+Total Outreaches
+
+•
+Response Rate (%)
+
+•
+Signed Deals
+
+•
+Total Spend
+
+•
+Projected ROI
+
+•
+Actual ROI (if available)
+
+<ConversionFunnelChart> - Bar Chart:
+
+•
+Stages: New → Contacted → Responded → Negotiating → Signed
+
+•
+Show counts and conversion rates
+
+•
+Color-coded by stage
+
+<ROIProjectionChart> - Line Chart:
+
+•
+3 lines: Conservative, Moderate, Optimistic
+
+•
+X-axis: Time/Outreach count
+
+•
+Y-axis: Projected ROI ($)
+
+•
+Show actual ROI if available
+
+Add Creators Button:
+
+•
+Opens modal with creator search
+
+•
+Multi-select creators
+
+•
+Auto-calculate offers
+
+•
+Batch add to campaign
+
+API Calls:
+
+TypeScript
+
+
+// Create these new routes:
+GET /api/campaigns/:id
+  Returns: Campaign (with full details)
+
+PUT /api/campaigns/:id
+  Body: Partial<Campaign>
+  Returns: Campaign
+
+GET /api/outreach?campaignId=:id
+  Returns: Outreach[]
+
+POST /api/outreach
+  Body: {
+    campaignId: string,
+    creatorId: string,
+    offerAmount: number,
+    deliverables: Deliverable[],
+    customMessage?: string
+  }
+  Returns: Outreach
+
+PUT /api/outreach/:id/status
+  Body: { status: OutreachStatus }
+  Returns: Outreach
+
+GET /api/campaigns/:id/stats
+  Returns: {
+    totalOutreach: number,
+    responseRate: number,
+    signedCount: number,
+    totalSpend: number,
+    projectedROI: number,
+    actualROI?: number,
+    funnelData: Array<{ stage: string, count: number }>,
+    roiData: Array<{ scenario: string, value: number }>
+  }
+
+
+
+
+
+7. Outreach Management (/outreach/page.tsx)
+
+Purpose: Track all outreach activities across campaigns with Kanban board or table view.
+
+View Toggle:
+
+•
+Kanban Board (default)
+
+•
+Table View (alternative)
+
+Kanban Board Layout:
+
+TypeScript
+
+
+<OutreachKanbanLayout>
+  <ViewToggle view={view} onChange={setView} />
+  <FilterBar filters={filters} onChange={setFilters} />
+  <KanbanBoard>
+    {columns.map(column => (
+      <KanbanColumn key={column.status} status={column.status} count={column.count}>
+        {column.outreaches.map(outreach => (
+          <OutreachCard 
+            key={outreach.id} 
+            outreach={outreach}
+            onDragEnd={handleDragEnd}
+          />
+        ))}
+      </KanbanColumn>
+    ))}
+  </KanbanBoard>
+</OutreachKanbanLayout>
+
+
+Kanban Columns (Statuses):
+
+1.
+New
+
+2.
+Contacted
+
+3.
+Responded
+
+4.
+Negotiating
+
+5.
+Signed
+
+6.
+Declined
+
+7.
+Unresponsive
+
+<OutreachCard> (Draggable):
+
+TypeScript
+
+
+<Card className="cursor-move hover:shadow-md transition-shadow">
+  <CardContent className="p-4">
+    <div className="flex items-center gap-3 mb-2">
+      <Avatar src={outreach.creator.profileImageUrl} />
+      <div className="flex-1">
+        <p className="font-semibold text-sm">{outreach.creator.username}</p>
+        <p className="text-xs text-gray-500">{outreach.campaign.name}</p>
+      </div>
+      <Badge variant={tierVariant}>{outreach.creator.tier}</Badge>
+    </div>
+    <div className="space-y-1 text-xs">
+      <div className="flex justify-between">
+        <span className="text-gray-500">Offer:</span>
+        <span className="font-semibold">{formatCurrency(outreach.offerAmount)}</span>
+      </div>
+      <div className="flex justify-between">
+        <span className="text-gray-500">Expected Views:</span>
+        <span>{formatNumber(outreach.expectedViews)}</span>
+      </div>
+      <div className="flex justify-between">
+        <span className="text-gray-500">Days since contact:</span>
+        <span>{daysSinceContact}</span>
+      </div>
+    </div>
+    <div className="flex gap-1 mt-3">
+      <Button variant="ghost" size="sm" onClick={() => router.push(`/creators/${outreach.creatorId}`)}>
+        <Eye className="h-3 w-3" />
+      </Button>
+      <Button variant="ghost" size="sm" onClick={handleDownloadProposal}>
+        <Download className="h-3 w-3" />
+      </Button>
+      <Button variant="ghost" size="sm" onClick={handleAddNote}>
+        <MessageSquare className="h-3 w-3" />
+      </Button>
+    </div>
+  </CardContent>
+</Card>
+
+
+Drag & Drop Implementation:
+
+•
+Use @dnd-kit/core and @dnd-kit/sortable
+
+•
+Update status on drop
+
+•
+Show loading state during API call
+
+•
+Revert on error
+
+<FilterBar>:
+
+•
+Campaign selector (dropdown)
+
+•
+Platform filter (multi-select)
+
+•
+Date range picker
+
+•
+Search by creator name
+
+•
+"Reset Filters" button
+
+Table View (Alternative):
+
+•
+Same data as Kanban
+
+•
+Sortable columns
+
+•
+Status dropdown in each row
+
+•
+Bulk actions available
+
+Bulk Actions:
+
+•
+Select multiple outreaches
+
+•
+"Send Email Templates" (opens email composer)
+
+•
+"Export to CSV"
+
+•
+"Update Statuses" (batch update)
+
+API Calls:
+
+TypeScript
+
+
+GET /api/outreach?status=CONTACTED&campaignId=xyz&platform=YOUTUBE
+  Returns: Outreach[]
+
+PUT /api/outreach/:id/status
+  Body: { status: OutreachStatus }
+  Returns: Outreach
+
+// Create these new routes:
+POST /api/outreach/:id/generate-proposal
+  Body: {}
+  Returns: { pdfUrl: string }
+
+POST /api/outreach/:id/send-email
+  Body: { templateId: string, customMessage?: string }
+  Returns: { success: boolean }
+
+PUT /api/outreach/:id/notes
+  Body: { notes: string }
+  Returns: Outreach
+
+
+Implementation Notes:
+
+•
+Use React Query with optimistic updates
+
+•
+Implement real-time updates (polling or WebSocket)
+
+•
+Add keyboard shortcuts for quick actions
+
+•
+Show notifications for status changes
+
+•
+Add undo functionality for accidental moves
+
+
+
+
+8. Offer Generator (/offers/generate/page.tsx)
+
+Purpose: Calculate and generate customized offers for creators with ROI projections.
+
+Layout:
+
+TypeScript
+
+
+<OfferGeneratorLayout>
+  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div>
+      <CreatorSelector onSelect={setSelectedCreator} />
+      <CampaignSelector onSelect={setSelectedCampaign} />
+      <OfferCalculator 
+        creator={selectedCreator}
+        campaign={selectedCampaign}
+        onCalculate={setOfferData}
+      />
+      <DeliverablesBuilder 
+        platform={selectedCreator?.platform}
+        onUpdate={setDeliverables}
+      />
+    </div>
+    <div>
+      <OfferSummaryCard offer={offerData} />
+      <ROIProjectionCard scenarios={roiScenarios} />
+      <ProposalPreview 
+        creator={selectedCreator}
+        offer={offerData}
+        deliverables={deliverables}
+      />
+      <ActionButtons 
+        onGeneratePDF={handleGeneratePDF}
+        onSendOffer={handleSendOffer}
+        onSaveDraft={handleSaveDraft}
+      />
+    </div>
+  </div>
+</OfferGeneratorLayout>
+
+
+<CreatorSelector>:
+
+TypeScript
+
+
+<Card>
+  <CardHeader>
+    <h2>Select Creator</h2>
+  </CardHeader>
+  <CardContent>
+    <Command>
+      <CommandInput placeholder="Search creators..." />
+      <CommandList>
+        <CommandEmpty>No creators found.</CommandEmpty>
+        <CommandGroup>
+          {creators.map(creator => (
+            <CommandItem 
+              key={creator.id}
+              onSelect={() => handleSelect(creator)}
+            >
+              <Avatar src={creator.profileImageUrl} className="mr-2" />
+              <div className="flex-1">
+                <p className="font-semibold">{creator.username}</p>
+                <p className="text-xs text-gray-500">{creator.platform}</p>
+              </div>
+              <Badge variant={tierVariant}>{creator.tier}</Badge>
+              <span className="ml-2 text-sm">{creator.score}/100</span>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+      </CommandList>
+    </Command>
+  </CardContent>
+</Card>
+
+
+<CampaignSelector>:
+
+•
+Dropdown of active campaigns
+
+•
+Shows campaign name, game, target CPV/CPM
+
+•
+Auto-fills calculator with campaign targets
+
+<OfferCalculator>:
+
+TypeScript
+
+
+<Card>
+  <CardHeader>
+    <h2>Offer Calculator</h2>
+  </CardHeader>
+  <CardContent>
+    <Form>
+      <FormField 
+        name="expectedViews" 
+        label="Expected Views"
+        type="number"
+        value={creator?.avgViews}
+        help="Pre-filled from creator's average"
+      />
+      <FormField 
+        name="cpv" 
+        label="Cost Per View ($)"
+        type="number"
+        step="0.001"
+        value={campaign?.targetCPV}
+      />
+      <FormField 
+        name="cpm" 
+        label="Cost Per Mille ($)"
+        type="number"
+        value={campaign?.targetCPM}
+      />
+      <div className="mt-4 p-4 bg-blue-50 rounded-lg">
+        <Label>Tier Multiplier</Label>
+        <p className="text-2xl font-bold text-blue-600">
+          {tierMultiplier}x
+        </p>
+        <p className="text-sm text-gray-600">
+          Based on {creator?.tier} tier
+        </p>
+      </div>
+      <Button onClick={handleCalculate} className="w-full mt-4">
+        Calculate Offer
+      </Button>
+    </Form>
+  </CardContent>
+</Card>
+
+
+Tier Multipliers:
+
+•
+S-Tier: 1.5x
+
+•
+A-Tier: 1.2x
+
+•
+B-Tier: 1.0x
+
+•
+C-Tier: 0.8x
+
+•
+D-Tier: 0.7x
+
+<OfferSummaryCard>:
+
+TypeScript
+
+
+<Card>
+  <CardHeader>
+    <h2>Offer Summary</h2>
+  </CardHeader>
+  <CardContent>
+    <div className="text-center mb-4">
+      <Label className="text-sm text-gray-500">Recommended Offer</Label>
+      <p className="text-4xl font-bold text-green-600">
+        {formatCurrency(offerData.offerAmount)}
+      </p>
+    </div>
+    <Separator className="my-4" />
+    <div className="space-y-2 text-sm">
+      <div className="flex justify-between">
+        <span className="text-gray-500">Expected Views:</span>
+        <span className="font-semibold">{formatNumber(offerData.expectedViews)}</span>
+      </div>
+      <div className="flex justify-between">
+        <span className="text-gray-500">CPV:</span>
+        <span className="font-semibold">${offerData.cpv.toFixed(3)}</span>
+      </div>
+      <div className="flex justify-between">
+        <span className="text-gray-500">CPM:</span>
+        <span className="font-semibold">${offerData.cpm.toFixed(2)}</span>
+      </div>
+      <div className="flex justify-between">
+        <span className="text-gray-500">Tier Multiplier:</span>
+        <span className="font-semibold">{offerData.tierMultiplier}x</span>
+      </div>
+    </div>
+  </CardContent>
+</Card>
+
+
+<DeliverablesBuilder>:
+
+TypeScript
+
+
+<Card>
+  <CardHeader>
+    <h2>Deliverables</h2>
+    <p className="text-sm text-gray-500">Select content types and quantities</p>
+  </CardHeader>
+  <CardContent>
+    <div className="space-y-3">
+      {deliverableTemplates.map(template => (
+        <div key={template.type} className="flex items-center gap-3">
+          <Checkbox 
+            checked={selectedDeliverables.includes(template.type)}
+            onCheckedChange={() => handleToggle(template.type)}
+          />
+          <div className="flex-1">
+            <Label>{template.name}</Label>
+            <p className="text-xs text-gray-500">{template.description}</p>
+          </div>
+          {selectedDeliverables.includes(template.type) && (
+            <Input 
+              type="number"
+              min="1"
+              max="10"
+              value={quantities[template.type]}
+              onChange={(e) => handleQuantityChange(template.type, e.target.value)}
+              className="w-16"
+            />
+          )}
+        </div>
+      ))}
+    </div>
+    <Separator className="my-4" />
+    <div>
+      <Label>Custom Deliverable</Label>
+      <Textarea 
+        placeholder="Add custom deliverable description..."
+        value={customDeliverable}
+        onChange={(e) => setCustomDeliverable(e.target.value)}
+      />
+    </div>
+  </CardContent>
+</Card>
+
+
+Deliverable Templates by Platform:
+
+YouTube:
+
+•
+Dedicated Video (10-20 min)
+
+•
+Integration Video (2-5 min segment)
+
+•
+YouTube Short (<60 sec)
+
+Twitch:
+
+•
+Sponsored Stream (2-4 hours)
+
+•
+Stream Integration (30-60 min segment)
+
+TikTok:
+
+•
+TikTok Video (15-60 sec)
+
+•
+TikTok Series (3-5 videos)
+
+Instagram:
+
+•
+Feed Post
+
+•
+Story (24-hour)
+
+•
+Reel (15-90 sec)
+
+<ROIProjectionCard>:
+
+TypeScript
+
+
+<Card>
+  <CardHeader>
+    <h2>ROI Projections</h2>
+  </CardHeader>
+  <CardContent>
+    <Tabs defaultValue="moderate">
+      <TabsList className="grid w-full grid-cols-3">
+        <TabsTrigger value="conservative">Conservative</TabsTrigger>
+        <TabsTrigger value="moderate">Moderate</TabsTrigger>
+        <TabsTrigger value="optimistic">Optimistic</TabsTrigger>
+      </TabsList>
+      
+      {Object.entries(roiScenarios).map(([key, scenario]) => (
+        <TabsContent key={key} value={key}>
+          <div className="space-y-3">
+            <div className="flex justify-between items-center">
+              <span className="text-sm text-gray-500">Conversion Rate:</span>
+              <span className="font-semibold">{(scenario.conversionRate * 100).toFixed(2)}%</span>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-sm text-gray-500">Expected Conversions:</span>
+              <span className="font-semibold">{scenario.projection.estimatedConversions}</span>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-sm text-gray-500">Estimated Revenue:</span>
+              <span className="font-semibold text-green-600">
+                {formatCurrency(scenario.projection.estimatedRevenue)}
+              </span>
+            </div>
+            <Separator />
+            <div className="flex justify-between items-center">
+              <span className="text-sm font-semibold">ROI:</span>
+              <span className={`text-2xl font-bold ${scenario.projection.roi > 100 ? 'text-green-600' : 'text-yellow-600'}`}>
+                {scenario.projection.roi.toFixed(0)}%
+              </span>
+            </div>
+          </div>
+        </TabsContent>
+      ))}
+    </Tabs>
+  </CardContent>
+</Card>
+
+
+<ProposalPreview>:
+
+TypeScript
+
+
+<Card>
+  <CardHeader>
+    <h2>Proposal Preview</h2>
+  </CardHeader>
+  <CardContent>
+    <div className="border rounded-lg p-4 bg-white space-y-4">
+      {/* Company Logo */}
+      <div className="text-center">
+        <img src="/logo.png" alt="Company Logo" className="h-12 mx-auto" />
+      </div>
+      
+      {/* Creator Info */}
+      <div>
+        <h3 className="font-bold">Influencer Partnership Proposal</h3>
+        <p className="text-sm text-gray-600">For: {creator?.username}</p>
+      </div>
+      
+      {/* Offer Details */}
+      <div>
+        <h4 className="font-semibold mb-2">Offer Details</h4>
+        <p className="text-2xl font-bold text-green-600">
+          {formatCurrency(offerData.offerAmount)}
+        </p>
+      </div>
+      
+      {/* Deliverables */}
+      <div>
+        <h4 className="font-semibold mb-2">Deliverables</h4>
+        <ul className="list-disc list-inside text-sm space-y-1">
+          {deliverables.map((d, i) => (
+            <li key={i}>{d.quantity}x {d.description}</li>
+          ))}
+        </ul>
+      </div>
+      
+      {/* FTC Disclosure */}
+      <div className="bg-yellow-50 p-3 rounded text-xs">
+        <p className="font-semibold">FTC Compliance Required</p>
+        <p>All sponsored content must include #ad or #sponsored disclosure.</p>
+      </div>
+      
+      {/* Timeline */}
+      <div>
+        <h4 className="font-semibold mb-2">Estimated Timeline</h4>
+        <p className="text-sm">{timeline.minDays}-{timeline.maxDays} days</p>
+      </div>
+    </div>
+  </CardContent>
+</Card>
+
+
+<ActionButtons>:
+
+TypeScript
+
+
+<div className="flex gap-3">
+  <Button onClick={handleGeneratePDF} variant="outline" className="flex-1">
+    <FileDown className="mr-2 h-4 w-4" />
+    Generate PDF
+  </Button>
+  <Button onClick={handleSendOffer} className="flex-1">
+    <Send className="mr-2 h-4 w-4" />
+    Send Offer
+  </Button>
+  <Button onClick={handleSaveDraft} variant="ghost">
+    <Save className="h-4 w-4" />
+  </Button>
+</div>
+
+
+API Calls:
+
+TypeScript
+
+
+POST /api/offers/calculate
+  Body: {
+    creatorId: string,
+    campaignId: string,
+    expectedViews?: number,
+    targetCPV?: number,
+    targetCPM?: number,
+    deliverables: Deliverable[]
+  }
+  Returns: {
+    offerAmount: number,
+    expectedViews: number,
+    cpv: number,
+    cpm: number,
+    tierMultiplier: number,
+    roiScenarios: {
+      conservative: ROIScenario,
+      moderate: ROIScenario,
+      optimistic: ROIScenario
+    },
+    timeline: { minDays: number, maxDays: number }
+  }
+
+// Create these new routes:
+POST /api/proposals/generate
+  Body: {
+    creatorId: string,
+    campaignId: string,
+    offerAmount: number,
+    deliverables: Deliverable[]
+  }
+  Returns: { pdfUrl: string }
+
+POST /api/outreach/send-offer
+  Body: {
+    creatorId: string,
+    campaignId: string,
+    offerAmount: number,
+    deliverables: Deliverable[],
+    customMessage?: string
+  }
+  Returns: { outreachId: string, success: boolean }
+
+
+Implementation Notes:
+
+•
+Use jsPDF for PDF generation
+
+•
+Implement auto-save for drafts
+
+•
+Add validation for all inputs
+
+•
+Show loading states during calculations
+
+•
+Add tooltips for complex features
+
+•
+Make proposal preview printable
+
+
+
+
+📊 MEDIUM PRIORITY - Build After Core Features
+
+9. Analytics Dashboard (/analytics/page.tsx)
+
+Purpose: Comprehensive performance metrics, trends, and insights across all campaigns and creators.
+
+Layout:
+
+TypeScript
+
+
+<AnalyticsLayout>
+  <AnalyticsHeader>
+    <h1>Analytics Dashboard</h1>
+    <DateRangePicker value={dateRange} onChange={setDateRange} />
+    <ExportButtons />
+  </AnalyticsHeader>
+  
+  <OverviewMetrics metrics={overviewData} />
+  
+  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <CreatorAcquisitionTimeline data={acquisitionData} />
+    <ScoreDistributionChart data={scoreData} />
+    <PlatformPerformanceChart data={platformData} />
+    <OutreachConversionFunnel data={funnelData} />
+    <CampaignROIComparison data={roiData} />
+    <EngagementRateDistribution data={engagementData} />
+  </div>
+  
+  <InsightsPanel insights={insights} />
+</AnalyticsLayout>
+
+
+<OverviewMetrics> - 4 Large Stat Cards:
+
+1.
+Total Creators Discovered:
+
+•
+Number with trend indicator (vs. previous period)
+
+•
+Breakdown by platform (mini bar chart)
+
+
+
+2.
+Average Score by Platform:
+
+•
+Overall average score
+
+•
+Platform comparison (horizontal bars)
+
+
+
+3.
+Outreach Conversion Rate:
+
+•
+Percentage with trend
+
+•
+Funnel visualization (mini)
+
+
+
+4.
+Total ROI:
+
+•
+Actual vs. Projected
+
+•
+Growth indicator
+
+
+
+<CreatorAcquisitionTimeline> - Line Chart:
+
+•
+X-axis: Date (daily, weekly, or monthly based on range)
+
+•
+Y-axis: Number of creators discovered
+
+•
+Multiple lines for different platforms
+
+•
+Smooth curves, color-coded
+
+•
+Interactive tooltips
+
+<ScoreDistributionChart> - Histogram:
+
+•
+X-axis: Score ranges (0-20, 20-40, 40-60, 60-80, 80-100)
+
+•
+Y-axis: Count of creators
+
+•
+Color gradient from red to green
+
+•
+Show median and average lines
+
+<PlatformPerformanceChart> - Bar Chart:
+
+•
+X-axis: Platforms (YouTube, Twitch, TikTok, Instagram)
+
+•
+Y-axis: Average score
+
+•
+Color-coded bars
+
+•
+Show count of creators per platform
+
+<OutreachConversionFunnel> - Funnel Chart:
+
+•
+Stages: Identified → Contacted → Responded → Negotiating → Signed
+
+•
+Show counts and conversion rates between stages
+
+•
+Color gradient (blue to green)
+
+•
+Click to drill down
+
+<CampaignROIComparison> - Grouped Bar Chart:
+
+•
+X-axis: Campaign names
+
+•
+Y-axis: ROI percentage
+
+•
+3 bars per campaign: Conservative, Moderate, Optimistic
+
+•
+Color-coded by scenario
+
+•
+Sort by ROI
+
+<EngagementRateDistribution> - Box Plot:
+
+•
+X-axis: Platforms
+
+•
+Y-axis: Engagement rate (%)
+
+•
+Show quartiles, median, outliers
+
+•
+Color-coded by platform
+
+<InsightsPanel> - AI-Generated Insights:
+
+TypeScript
+
+
+<Card>
+  <CardHeader>
+    <h2>Key Insights</h2>
+  </CardHeader>
+  <CardContent>
+    <div className="space-y-4">
+      {insights.map(insight => (
+        <Alert key={insight.id} variant={insight.type}>
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>{insight.title}</AlertTitle>
+          <AlertDescription>{insight.description}</AlertDescription>
+        </Alert>
+      ))}
+    </div>
+  </CardContent>
+</Card>
+
+
+Example Insights:
+
+•
+"YouTube creators have 15% higher conversion rates than other platforms"
+
+•
+"A-Tier creators provide the best ROI (avg 245%)"
+
+•
+"Response rates drop by 40% after 7 days without follow-up"
+
+•
+"Creators with 10K-50K followers have the highest engagement rates"
+
+Filters:
+
+•
+Date range picker (Last 7 days, 30 days, 90 days, Custom)
+
+•
+Platform selector (multi-select)
+
+•
+Campaign selector (multi-select)
+
+•
+Tier filter
+
+Export Options:
+
+TypeScript
+
+
+<DropdownMenu>
+  <DropdownMenuTrigger asChild>
+    <Button variant="outline">
+      <Download className="mr-2 h-4 w-4" />
+      Export
+    </Button>
+  </DropdownMenuTrigger>
+  <DropdownMenuContent>
+    <DropdownMenuItem onClick={handleExportPDF}>
+      Export Report (PDF)
+    </DropdownMenuItem>
+    <DropdownMenuItem onClick={handleExportCSV}>
+      Export Data (CSV)
+    </DropdownMenuItem>
+    <DropdownMenuItem onClick={handleExportExcel}>
+      Export Data (Excel)
+    </DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>
+
+
+API Calls:
+
+TypeScript
+
+
+// Create these new routes:
+GET /api/analytics/overview?startDate=&endDate=&platform=&campaignId=
+  Returns: {
+    totalCreators: number,
+    avgScore: number,
+    conversionRate: number,
+    totalROI: number,
+    trends: {
+      creators: number,
+      score: number,
+      conversion: number,
+      roi: number
+    }
+  }
+
+GET /api/analytics/acquisition?startDate=&endDate=
+  Returns: Array<{ date: string, youtube: number, twitch: number, tiktok: number, instagram: number }>
+
+GET /api/analytics/score-distribution
+  Returns: Array<{ range: string, count: number }>
+
+GET /api/analytics/platform-performance
+  Returns: Array<{ platform: string, avgScore: number, count: number }>
+
+GET /api/analytics/conversion-funnel?campaignId=
+  Returns: Array<{ stage: string, count: number, conversionRate: number }>
+
+GET /api/analytics/campaign-roi
+  Returns: Array<{ campaignId: string, campaignName: string, conservative: number, moderate: number, optimistic: number }>
+
+GET /api/analytics/engagement-distribution
+  Returns: Array<{ platform: string, min: number, q1: number, median: number, q3: number, max: number, outliers: number[] }>
+
+GET /api/analytics/insights?startDate=&endDate=
+  Returns: Array<{ id: string, type: 'info' | 'warning' | 'success', title: string, description: string }>
+
+
+Implementation Notes:
+
+•
+Use Recharts for all visualizations
+
+•
+Implement responsive charts (adjust on window resize)
+
+•
+Add loading skeletons for each chart
+
+•
+Cache analytics data (React Query)
+
+•
+Add drill-down functionality (click chart to see details)
+
+•
+Implement PDF generation with charts (jsPDF + html2canvas)
+
+
+
+
+10. Settings (/settings/page.tsx)
+
+Purpose: Platform configuration, API keys, scoring weights, proposal templates, and notifications.
+
+Layout:
+
+TypeScript
+
+
+<SettingsLayout>
+  <Tabs defaultValue="api-keys">
+    <TabsList>
+      <TabsTrigger value="api-keys">API Keys</TabsTrigger>
+      <TabsTrigger value="scoring">Scoring Weights</TabsTrigger>
+      <TabsTrigger value="proposals">Proposal Templates</TabsTrigger>
+      <TabsTrigger value="notifications">Notifications</TabsTrigger>
+      <TabsTrigger value="ftc">FTC Compliance</TabsTrigger>
+    </TabsList>
+    
+    <TabsContent value="api-keys">
+      <APIKeysSettings />
+    </TabsContent>
+    
+    <TabsContent value="scoring">
+      <ScoringWeightsSettings />
+    </TabsContent>
+    
+    <TabsContent value="proposals">
+      <ProposalTemplatesSettings />
+    </TabsContent>
+    
+    <TabsContent value="notifications">
+      <NotificationsSettings />
+    </TabsContent>
+    
+    <TabsContent value="ftc">
+      <FTCComplianceSettings />
+    </TabsContent>
+  </Tabs>
+</SettingsLayout>
+
+
+<APIKeysSettings> Tab:
+
+TypeScript
+
+
+<Card>
+  <CardHeader>
+    <h2>Platform API Keys</h2>
+    <p className="text-sm text-gray-500">
+      Configure API credentials for platform integrations
+    </p>
+  </CardHeader>
+  <CardContent>
+    <Form>
+      <FormField 
+        name="youtubeApiKey"
+        label="YouTube Data API Key"
+        type="password"
+        value={settings.youtubeApiKey}
+        help="Get your API key from Google Cloud Console"
+      />
+      <div className="flex gap-2 mt-2">
+        <Button variant="outline" size="sm" onClick={handleTestYouTube}>
+          Test Connection
+        </Button>
+        {youtubeStatus && (
+          <Badge variant={youtubeStatus.success ? "success" : "destructive"}>
+            {youtubeStatus.message}
+          </Badge>
+        )}
+      </div>
+      
+      <Separator className="my-4" />
+      
+      <FormField 
+        name="twitchClientId"
+        label="Twitch Client ID"
+        type="password"
+        value={settings.twitchClientId}
+      />
+      <FormField 
+        name="twitchClientSecret"
+        label="Twitch Client Secret"
+        type="password"
+        value={settings.twitchClientSecret}
+      />
+      <div className="flex gap-2 mt-2">
+        <Button variant="outline" size="sm" onClick={handleTestTwitch}>
+          Test Connection
+        </Button>
+        {twitchStatus && (
+          <Badge variant={twitchStatus.success ? "success" : "destructive"}>
+            {twitchStatus.message}
+          </Badge>
+        )}
+      </div>
+      
+      <Separator className="my-4" />
+      
+      <FormField 
+        name="tiktokApiKey"
+        label="TikTok API Key"
+        type="password"
+        value={settings.tiktokApiKey}
+        help="Requires TikTok Business API access"
+        disabled={!settings.tiktokEnabled}
+      />
+      
+      <FormField 
+        name="instagramAccessToken"
+        label="Instagram Access Token"
+        type="password"
+        value={settings.instagramAccessToken}
+        help="Requires Facebook Graph API access"
+        disabled={!settings.instagramEnabled}
+      />
+      
+      <Button onClick={handleSaveAPIKeys} className="mt-4">
+        Save API Keys
+      </Button>
+    </Form>
+  </CardContent>
+</Card>
+
+
+<ScoringWeightsSettings> Tab (Advanced):
+
+TypeScript
+
+
+<Card>
+  <CardHeader>
+    <h2>Scoring Weights</h2>
+    <p className="text-sm text-gray-500">
+      Adjust the importance of each scoring category (Advanced)
+    </p>
+  </CardHeader>
+  <CardContent>
+    <Alert variant="warning" className="mb-4">
+      <AlertCircle className="h-4 w-4" />
+      <AlertDescription>
+        Changes will affect future scoring calculations. Existing scores will not be recalculated.
+      </AlertDescription>
+    </Alert>
+    
+    <div className="space-y-6">
+      <div>
+        <Label>Fit & Relevance Weight</Label>
+        <div className="flex items-center gap-4 mt-2">
+          <Slider 
+            value={[weights.fitRelevance]}
+            onValueChange={([value]) => handleWeightChange('fitRelevance', value)}
+            min={0}
+            max={50}
+            step={1}
+            className="flex-1"
+          />
+          <span className="font-mono font-semibold w-12 text-right">
+            {weights.fitRelevance}
+          </span>
+        </div>
+        <p className="text-xs text-gray-500 mt-1">
+          Default: 25 points
+        </p>
+      </div>
+      
+      <div>
+        <Label>Performance Quality Weight</Label>
+        <div className="flex items-center gap-4 mt-2">
+          <Slider 
+            value={[weights.performanceQuality]}
+            onValueChange={([value]) => handleWeightChange('performanceQuality', value)}
+            min={0}
+            max={50}
+            step={1}
+            className="flex-1"
+          />
+          <span className="font-mono font-semibold w-12 text-right">
+            {weights.performanceQuality}
+          </span>
+        </div>
+        <p className="text-xs text-gray-500 mt-1">
+          Default: 30 points
+        </p>
+      </div>
+      
+      <div>
+        <Label>Consistency & Momentum Weight</Label>
+        <div className="flex items-center gap-4 mt-2">
+          <Slider 
+            value={[weights.consistencyMomentum]}
+            onValueChange={([value]) => handleWeightChange('consistencyMomentum', value)}
+            min={0}
+            max={30}
+            step={1}
+            className="flex-1"
+          />
+          <span className="font-mono font-semibold w-12 text-right">
+            {weights.consistencyMomentum}
+          </span>
+        </div>
+        <p className="text-xs text-gray-500 mt-1">
+          Default: 15 points
+        </p>
+      </div>
+      
+      <div>
+        <Label>Practicality & Risk Weight</Label>
+        <div className="flex items-center gap-4 mt-2">
+          <Slider 
+            value={[weights.practicalityRisk]}
+            onValueChange={([value]) => handleWeightChange('practicalityRisk', value)}
+            min={0}
+            max={50}
+            step={1}
+            className="flex-1"
+          />
+          <span className="font-mono font-semibold w-12 text-right">
+            {weights.practicalityRisk}
+          </span>
+        </div>
+        <p className="text-xs text-gray-500 mt-1">
+          Default: 30 points
+        </p>
+      </div>
+      
+      <Separator />
+      
+      <div className="flex items-center justify-between">
+        <div>
+          <Label>Total Weight</Label>
+          <p className="text-2xl font-bold">
+            {Object.values(weights).reduce((a, b) => a + b, 0)} / 100
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={handleResetWeights}>
+            Reset to Defaults
+          </Button>
+          <Button onClick={handleSaveWeights}>
+            Save Weights
+          </Button>
+        </div>
+      </div>
+    </div>
+  </CardContent>
+</Card>
+
+
+<ProposalTemplatesSettings> Tab:
+
+TypeScript
+
+
+<Card>
+  <CardHeader>
+    <h2>Proposal Templates</h2>
+    <p className="text-sm text-gray-500">
+      Customize your proposal appearance and content
+    </p>
+  </CardHeader>
+  <CardContent>
+    <Form>
+      <div>
+        <Label>Company Logo</Label>
+        <div className="mt-2">
+          {settings.companyLogo ? (
+            <div className="relative inline-block">
+              <img src={settings.companyLogo} alt="Company Logo" className="h-24" />
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={handleRemoveLogo}
+                className="absolute -top-2 -right-2"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+          ) : (
+            <div className="border-2 border-dashed rounded-lg p-8 text-center">
+              <Upload className="h-8 w-8 mx-auto text-gray-400 mb-2" />
+              <p className="text-sm text-gray-500 mb-2">Upload your company logo</p>
+              <Button variant="outline" size="sm" onClick={handleUploadLogo}>
+                Choose File
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
+      
+      <Separator className="my-4" />
+      
+      <div>
+        <Label>Brand Colors</Label>
+        <div className="grid grid-cols-2 gap-4 mt-2">
+          <div>
+            <Label className="text-xs">Primary Color</Label>
+            <div className="flex items-center gap-2 mt-1">
+              <Input 
+                type="color"
+                value={settings.primaryColor}
+                onChange={(e) => handleColorChange('primary', e.target.value)}
+                className="w-16 h-10"
+              />
+              <Input 
+                type="text"
+                value={settings.primaryColor}
+                onChange={(e) => handleColorChange('primary', e.target.value)}
+                className="flex-1 font-mono"
+              />
+            </div>
+          </div>
+          <div>
+            <Label className="text-xs">Secondary Color</Label>
+            <div className="flex items-center gap-2 mt-1">
+              <Input 
+                type="color"
+                value={settings.secondaryColor}
+                onChange={(e) => handleColorChange('secondary', e.target.value)}
+                className="w-16 h-10"
+              />
+              <Input 
+                type="text"
+                value={settings.secondaryColor}
+                onChange={(e) => handleColorChange('secondary', e.target.value)}
+                className="flex-1 font-mono"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <Separator className="my-4" />
+      
+      <div>
+        <Label>Default Deliverables</Label>
+        <p className="text-xs text-gray-500 mb-2">
+          Pre-select common deliverables for proposals
+        </p>
+        <div className="space-y-2">
+          {deliverableOptions.map(option => (
+            <div key={option.id} className="flex items-center gap-2">
+              <Checkbox 
+                checked={settings.defaultDeliverables.includes(option.id)}
+                onCheckedChange={() => handleToggleDeliverable(option.id)}
+              />
+              <Label className="text-sm">{option.label}</Label>
+            </div>
+          ))}
+        </div>
+      </div>
+      
+      <Separator className="my-4" />
+      
+      <div>
+        <Label>Legal Terms</Label>
+        <Textarea 
+          value={settings.legalTerms}
+          onChange={(e) => handleChange('legalTerms', e.target.value)}
+          rows={6}
+          placeholder="Enter your standard legal terms and conditions..."
+        />
+      </div>
+      
+      <Separator className="my-4" />
+      
+      <div>
+        <Label>FTC Disclosure Text</Label>
+        <Textarea 
+          value={settings.ftcDisclosure}
+          onChange={(e) => handleChange('ftcDisclosure', e.target.value)}
+          rows={3}
+          readOnly
+          className="bg-gray-50"
+        />
+        <p className="text-xs text-gray-500 mt-1">
+          This disclosure is required by FTC guidelines and cannot be removed.
+        </p>
+      </div>
+      
+      <Separator className="my-4" />
+      
+      <div>
+        <Label>Email Template (Outreach)</Label>
+        <Textarea 
+          value={settings.emailTemplate}
+          onChange={(e) => handleChange('emailTemplate', e.target.value)}
+          rows={8}
+          placeholder="Hi {{creator_name}},\n\nWe'd love to collaborate with you on {{game_name}}...\n\nUse {{variables}} for dynamic content."
+        />
+        <p className="text-xs text-gray-500 mt-1">
+          Available variables: {{creator_name}}, {{game_name}}, {{offer_amount}}, {{deliverables}}
+        </p>
+      </div>
+      
+      <Button onClick={handleSaveTemplates} className="mt-4">
+        Save Templates
+      </Button>
+    </Form>
+  </CardContent>
+</Card>
+
+
+<NotificationsSettings> Tab:
+
+TypeScript
+
+
+<Card>
+  <CardHeader>
+    <h2>Notifications</h2>
+    <p className="text-sm text-gray-500">
+      Configure email notifications and integrations
+    </p>
+  </CardHeader>
+  <CardContent>
+    <Form>
+      <div>
+        <Label>Email Notifications</Label>
+        <div className="space-y-2 mt-2">
+          <div className="flex items-center justify-between">
+            <Label className="text-sm font-normal">New creator responses</Label>
+            <Switch 
+              checked={settings.notifications.newResponses}
+              onCheckedChange={(checked) => handleNotificationToggle('newResponses', checked)}
+            />
+          </div>
+          <div className="flex items-center justify-between">
+            <Label className="text-sm font-normal">Search completed</Label>
+            <Switch 
+              checked={settings.notifications.searchCompleted}
+              onCheckedChange={(checked) => handleNotificationToggle('searchCompleted', checked)}
+            />
+          </div>
+          <div className="flex items-center justify-between">
+            <Label className="text-sm font-normal">Campaign milestones</Label>
+            <Switch 
+              checked={settings.notifications.campaignMilestones}
+              onCheckedChange={(checked) => handleNotificationToggle('campaignMilestones', checked)}
+            />
+          </div>
+          <div className="flex items-center justify-between">
+            <Label className="text-sm font-normal">Weekly summary report</Label>
+            <Switch 
+              checked={settings.notifications.weeklySummary}
+              onCheckedChange={(checked) => handleNotificationToggle('weeklySummary', checked)}
+            />
+          </div>
+        </div>
+      </div>
+      
+      <Separator className="my-4" />
+      
+      <div>
+        <Label>Webhook URL</Label>
+        <Input 
+          type="url"
+          value={settings.webhookUrl}
+          onChange={(e) => handleChange('webhookUrl', e.target.value)}
+          placeholder="https://your-app.com/webhook"
+        />
+        <p className="text-xs text-gray-500 mt-1">
+          Receive real-time notifications via webhook
+        </p>
+        <Button variant="outline" size="sm" onClick={handleTestWebhook} className="mt-2">
+          Test Webhook
+        </Button>
+      </div>
+      
+      <Separator className="my-4" />
+      
+      <div>
+        <Label>Slack Integration (Optional)</Label>
+        <div className="flex gap-2 mt-2">
+          {settings.slackConnected ? (
+            <>
+              <Badge variant="success">Connected</Badge>
+              <Button variant="outline" size="sm" onClick={handleDisconnectSlack}>
+                Disconnect
+              </Button>
+            </>
+          ) : (
+            <Button variant="outline" size="sm" onClick={handleConnectSlack}>
+              <Slack className="mr-2 h-4 w-4" />
+              Connect Slack
+            </Button>
+          )}
+        </div>
+      </div>
+      
+      <Button onClick={handleSaveNotifications} className="mt-4">
+        Save Notifications
+      </Button>
+    </Form>
+  </CardContent>
+</Card>
+
+
+<FTCComplianceSettings> Tab:
+
+TypeScript
+
+
+<Card>
+  <CardHeader>
+    <h2>FTC Compliance</h2>
+    <p className="text-sm text-gray-500">
+      Ensure all sponsored content meets FTC guidelines
+    </p>
+  </CardHeader>
+  <CardContent>
+    <Alert variant="info" className="mb-4">
+      <AlertCircle className="h-4 w-4" />
+      <AlertDescription>
+        The FTC requires clear disclosure of sponsored content. All proposals automatically include required disclosures.
+      </AlertDescription>
+    </Alert>
+    
+    <div className="space-y-4">
+      <div>
+        <Label>Required Disclosure Language</Label>
+        <div className="mt-2 p-4 bg-gray-50 rounded-lg">
+          <p className="text-sm">
+            "This content is sponsored. All opinions are my own. #ad #sponsored"
+          </p>
+        </div>
+        <p className="text-xs text-gray-500 mt-1">
+          This disclosure must be included in all sponsored content.
+        </p>
+      </div>
+      
+      <Separator />
+      
+      <div>
+        <Label>Disclosure Checklist</Label>
+        <div className="space-y-2 mt-2">
+          <div className="flex items-start gap-2">
+            <CheckCircle2 className="h-5 w-5 text-green-600 mt-0.5" />
+            <div>
+              <p className="text-sm font-semibold">Clear and Conspicuous</p>
+              <p className="text-xs text-gray-500">
+                Disclosures must be easy to notice and understand
+              </p>
+            </div>
+          </div>
+          <div className="flex items-start gap-2">
+            <CheckCircle2 className="h-5 w-5 text-green-600 mt-0.5" />
+            <div>
+              <p className="text-sm font-semibold">Proximity</p>
+              <p className="text-xs text-gray-500">
+                Disclosures should be placed near the sponsored content
+              </p>
+            </div>
+          </div>
+          <div className="flex items-start gap-2">
+            <CheckCircle2 className="h-5 w-5 text-green-600 mt-0.5" />
+            <div>
+              <p className="text-sm font-semibold">Platform-Specific</p>
+              <p className="text-xs text-gray-500">
+                Use platform tools (e.g., YouTube's "Paid Promotion" checkbox)
+              </p>
+            </div>
+          </div>
+          <div className="flex items-start gap-2">
+            <CheckCircle2 className="h-5 w-5 text-green-600 mt-0.5" />
+            <div>
+              <p className="text-sm font-semibold">Hashtags</p>
+              <p className="text-xs text-gray-500">
+                Use #ad or #sponsored, not ambiguous terms
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <Separator />
+      
+      <div>
+        <Label>Resources</Label>
+        <div className="space-y-2 mt-2">
+          <a 
+            href="https://www.ftc.gov/business-guidance/resources/disclosures-101-social-media-influencers"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 text-sm text-blue-600 hover:underline"
+          >
+            <ExternalLink className="h-4 w-4" />
+            FTC Disclosures 101 for Social Media Influencers
+          </a>
+          <a 
+            href="https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 text-sm text-blue-600 hover:underline"
+          >
+            <ExternalLink className="h-4 w-4" />
+            FTC's Endorsement Guides: What People Are Asking
+          </a>
+        </div>
+      </div>
+    </div>
+  </CardContent>
+</Card>
+
+
+API Calls:
+
+TypeScript
+
+
+// Create these new routes:
+GET /api/settings
+  Returns: Settings
+
+PUT /api/settings
+  Body: Partial<Settings>
+  Returns: Settings
+
+POST /api/settings/test-api-key
+  Body: { platform: string, apiKey: string }
+  Returns: { success: boolean, message: string }
+
+POST /api/settings/test-webhook
+  Body: { webhookUrl: string }
+  Returns: { success: boolean, message: string }
+
+POST /api/settings/upload-logo
+  Body: FormData (multipart/form-data)
+  Returns: { logoUrl: string }
+
+
+Implementation Notes:
+
+•
+Use React Hook Form for all forms
+
+•
+Implement auto-save for text fields (debounced)
+
+•
+Show toast notifications on save
+
+•
+Add confirmation dialogs for destructive actions
+
+•
+Validate API keys before saving
+
+•
+Store sensitive data securely (encrypted)
+
+•
+Add help tooltips for complex settings
+
+
+
+
+STEP 5: Complete TikTok & Instagram Integrations (Mock Data)
+
+Since TikTok and Instagram require Business API access, implement mock data for MVP:
+
+src/lib/platforms/tiktok.ts (Enhanced):
+
+TypeScript
+
+
+import { CreatorProfile, CreatorPost } from '@/types/creator';
+import { Platform } from '@prisma/client';
+
+/**
+ * Mock TikTok search (for MVP without API access)
+ * Replace with real API when access is obtained
+ */
+export async function searchTikTokCreators(
+  keywords: string[],
+  options: {
+    maxResults?: number;
+    minFollowers?: number;
+    maxFollowers?: number;
+  } = {}
+): Promise<CreatorProfile[]> {
+  // Mock data for demonstration
+  const mockCreators: CreatorProfile[] = [
+    {
+      id: 'tiktok-1',
+      username: 'gaming_pro_tt',
+      platform: Platform.TIKTOK,
+      platformId: 'tt_123456',
+      followers: 125000,
+      totalPosts: 450,
+      avgEngagementRate: 8.5,
+      avgViews: 50000,
+      email: null,
+      contactInfo: { linktree: 'https://linktr.ee/gaming_pro_tt' },
+      bioDescription: 'Gaming content creator | FPS & Battle Royale',
+      contentCategories: ['Gaming', 'FPS', 'Battle Royale'],
+      language: 'en',
+      region: 'US',
+      lastPostDate: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), // 2 days ago
+      profileImageUrl: 'https://via.placeholder.com/150',
+      profileUrl: 'https://tiktok.com/@gaming_pro_tt',
+      recentPosts: generateMockTikTokPosts(10),
+      sponsorships: [],
+      redFlags: [],
+      score: 0,
+      scoreBreakdown: null,
+      tier: Platform.TIKTOK,
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    },
+    // Add more mock creators as needed
+  ];
+
+  // Filter by followers
+  let filtered = mockCreators;
+  if (options.minFollowers) {
+    filtered = filtered.filter(c => c.followers >= options.minFollowers!);
+  }
+  if (options.maxFollowers) {
+    filtered = filtered.filter(c => c.followers <= options.maxFollowers!);
+  }
+
+  // Limit results
+  const maxResults = options.maxResults || 20;
+  return filtered.slice(0, maxResults);
+}
+
+/**
+ * Fetch TikTok creator profile (mock)
+ */
+export async function fetchTikTokProfile(username: string): Promise<CreatorProfile | null> {
+  // Mock implementation
+  const mockCreators = await searchTikTokCreators([username]);
+  return mockCreators[0] || null;
+}
+
+/**
+ * Generate mock TikTok posts
+ */
+function generateMockTikTokPosts(count: number): CreatorPost[] {
+  const posts: CreatorPost[] = [];
+  
+  for (let i = 0; i < count; i++) {
+    posts.push({
+      id: `tt-post-${i}`,
+      title: `Gaming Highlight #${i + 1}`,
+      url: `https://tiktok.com/@gaming_pro_tt/video/${i}`,
+      publishedAt: new Date(Date.now() - i * 24 * 60 * 60 * 1000),
+      views: Math.floor(Math.random() * 100000) + 10000,
+      likes: Math.floor(Math.random() * 10000) + 1000,
+      comments: Math.floor(Math.random() * 500) + 50,
+      shares: Math.floor(Math.random() * 200) + 20,
+      thumbnailUrl: 'https://via.placeholder.com/150',
+    });
+  }
+  
+  return posts;
+}
+
+/**
+ * Note: Replace these mock functions with real TikTok API calls when access is obtained
+ * 
+ * Required: TikTok Business API or Research API
+ * Documentation: https://developers.tiktok.com/
+ * 
+ * Real implementation would use:
+ * - TikTok Business API for creator search
+ * - TikTok Research API for analytics
+ * - OAuth for user authentication
+ */
+
+
+src/lib/platforms/instagram.ts (Enhanced):
+
+TypeScript
+
+
+import { CreatorProfile, CreatorPost } from '@/types/creator';
+import { Platform } from '@prisma/client';
+
+/**
+ * Mock Instagram search (for MVP without API access)
+ * Replace with real API when access is obtained
+ */
+export async function searchInstagramCreators(
+  keywords: string[],
+  options: {
+    maxResults?: number;
+    minFollowers?: number;
+    maxFollowers?: number;
+  } = {}
+): Promise<CreatorProfile[]> {
+  // Mock data for demonstration
+  const mockCreators: CreatorProfile[] = [
+    {
+      id: 'ig-1',
+      username: 'gaming_insta',
+      platform: Platform.INSTAGRAM,
+      platformId: 'ig_987654',
+      followers: 85000,
+      totalPosts: 320,
+      avgEngagementRate: 4.2,
+      avgViews: 30000,
+      email: 'contact@gaminginsta.com',
+      contactInfo: { email: 'contact@gaminginsta.com' },
+      bioDescription: 'Gaming lifestyle | Reviews & Gameplay',
+      contentCategories: ['Gaming', 'Lifestyle', 'Reviews'],
+      language: 'en',
+      region: 'US',
+      lastPostDate: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000), // 1 day ago
+      profileImageUrl: 'https://via.placeholder.com/150',
+      profileUrl: 'https://instagram.com/gaming_insta',
+      recentPosts: generateMockInstagramPosts(10),
+      sponsorships: [],
+      redFlags: [],
+      score: 0,
+      scoreBreakdown: null,
+      tier: Platform.INSTAGRAM,
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    },
+    // Add more mock creators as needed
+  ];
+
+  // Filter by followers
+  let filtered = mockCreators;
+  if (options.minFollowers) {
+    filtered = filtered.filter(c => c.followers >= options.minFollowers!);
+  }
+  if (options.maxFollowers) {
+    filtered = filtered.filter(c => c.followers <= options.maxFollowers!);
+  }
+
+  // Limit results
+  const maxResults = options.maxResults || 20;
+  return filtered.slice(0, maxResults);
+}
+
+/**
+ * Fetch Instagram creator profile (mock)
+ */
+export async function fetchInstagramProfile(username: string): Promise<CreatorProfile | null> {
+  // Mock implementation
+  const mockCreators = await searchInstagramCreators([username]);
+  return mockCreators[0] || null;
+}
+
+/**
+ * Generate mock Instagram posts
+ */
+function generateMockInstagramPosts(count: number): CreatorPost[] {
+  const posts: CreatorPost[] = [];
+  
+  for (let i = 0; i < count; i++) {
+    posts.push({
+      id: `ig-post-${i}`,
+      title: `Gaming Post #${i + 1}`,
+      url: `https://instagram.com/p/${i}`,
+      publishedAt: new Date(Date.now() - i * 24 * 60 * 60 * 1000),
+      views: Math.floor(Math.random() * 50000) + 5000,
+      likes: Math.floor(Math.random() * 5000) + 500,
+      comments: Math.floor(Math.random() * 300) + 30,
+      thumbnailUrl: 'https://via.placeholder.com/150',
+    });
+  }
+  
+  return posts;
+}
+
+/**
+ * Note: Replace these mock functions with real Instagram API calls when access is obtained
+ * 
+ * Required: Facebook Graph API with Instagram permissions
+ * Documentation: https://developers.facebook.com/docs/instagram-api
+ * 
+ * Real implementation would use:
+ * - Instagram Graph API for profile data
+ * - Instagram Basic Display API for public content
+ * - OAuth for user authentication
+ */
+
+
+Add Mock Data Toggle in Settings:
+
+In the Settings page, add a toggle to enable/disable mock data:
+
+TypeScript
+
+
+<div className="flex items-center justify-between">
+  <div>
+    <Label>Use Mock Data (TikTok & Instagram)</Label>
+    <p className="text-xs text-gray-500">
+      Enable for MVP without API access
+    </p>
+  </div>
+  <Switch 
+    checked={settings.useMockData}
+    onCheckedChange={(checked) => handleToggle('useMockData', checked)}
+  />
+</div>
+
+
+
+
+
+STEP 6: Create Missing API Routes
+
+Based on the frontend requirements, create these additional API routes:
+
+src/app/api/analytics/overview/route.ts:
+
+TypeScript
+
+
+import { NextRequest, NextResponse } from 'next/server';
+import prisma from '@/lib/prisma';
+import { getUserFromHeaders } from '@/lib/auth';
+
+export async function GET(request: NextRequest) {
+  try {
+    const user = getUserFromHeaders(request.headers);
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const { searchParams } = new URL(request.url);
+    const startDate = searchParams.get('startDate');
+    const endDate = searchParams.get('endDate');
+
+    // Calculate overview metrics
+    const totalCreators = await prisma.creator.count({
+      where: { isActive: true },
+    });
+
+    const activeCampaigns = await prisma.campaign.count({
+      where: { userId: user.userId, status: 'ACTIVE' },
+    });
+
+    // Calculate conversion rate
+    const totalOutreach = await prisma.outreach.count({
+      where: { campaign: { userId: user.userId } },
+    });
+    const signedOutreach = await prisma.outreach.count({
+      where: { campaign: { userId: user.userId }, status: 'SIGNED' },
+    });
+    const conversionRate = totalOutreach > 0 ? (signedOutreach / totalOutreach) * 100 : 0;
+
+    // Calculate total ROI (placeholder - implement based on your logic)
+    const totalROI = 0; // TODO: Implement ROI calculation
+
+    return NextResponse.json({
+      totalCreators,
+      activeCampaigns,
+      conversionRate,
+      totalROI,
+    });
+  } catch (error) {
+    console.error('Analytics overview error:', error);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}
+
+
+src/app/api/creators/[id]/route.ts:
+
+TypeScript
+
+
+import { NextRequest, NextResponse } from 'next/server';
+import prisma from '@/lib/prisma';
+import { getUserFromHeaders } from '@/lib/auth';
+
+export async function GET(
+  request: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const user = getUserFromHeaders(request.headers);
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const creator = await prisma.creator.findUnique({
+      where: { id: params.id },
+    });
+
+    if (!creator) {
+      return NextResponse.json({ error: 'Creator not found' }, { status: 404 });
+    }
+
+    return NextResponse.json(creator);
+  } catch (error) {
+    console.error('Get creator error:', error);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}
+
+
+src/app/api/outreach/route.ts:
+
+TypeScript
+
+
+import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
+import prisma from '@/lib/prisma';
+import { getUserFromHeaders } from '@/lib/auth';
+import { OutreachStatus } from '@prisma/client';
+
+const createOutreachSchema = z.object({
+  campaignId: z.string(),
+  creatorId: z.string(),
+  offerAmount: z.number().positive(),
+  deliverables: z.array(z.object({
+    type: z.enum(['video', 'stream', 'post', 'story', 'short']),
+    quantity: z.number().positive(),
+    description: z.string(),
+    estimatedViews: z.number().positive(),
+  })),
+  customMessage: z.string().optional(),
+});
+
+export async function POST(request: NextRequest) {
+  try {
+    const user = getUserFromHeaders(request.headers);
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const body = await request.json();
+    const data = createOutreachSchema.parse(body);
+
+    // Verify campaign belongs to user
+    const campaign = await prisma.campaign.findUnique({
+      where: { id: data.campaignId },
+    });
+
+    if (!campaign || campaign.userId !== user.userId) {
+      return NextResponse.json({ error: 'Campaign not found' }, { status: 404 });
+    }
+
+    // Create outreach
+    const outreach = await prisma.outreach.create({
+      data: {
+        campaignId: data.campaignId,
+        creatorId: data.creatorId,
+        offerAmount: data.offerAmount,
+        deliverables: data.deliverables as any,
+        expectedViews: data.deliverables.reduce((sum, d) => sum + d.estimatedViews, 0),
+        status: OutreachStatus.NEW,
+      },
+      include: {
+        creator: true,
+        campaign: true,
+      },
+    });
+
+    return NextResponse.json(outreach);
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return NextResponse.json({ error: 'Invalid request data', details: error.errors }, { status: 400 });
+    }
+
+    console.error('Create outreach error:', error);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}
+
+export async function GET(request: NextRequest) {
+  try {
+    const user = getUserFromHeaders(request.headers);
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const { searchParams } = new URL(request.url);
+    const campaignId = searchParams.get('campaignId');
+    const status = searchParams.get('status') as OutreachStatus | null;
+
+    const where: any = {
+      campaign: { userId: user.userId },
+    };
+
+    if (campaignId) {
+      where.campaignId = campaignId;
+    }
+
+    if (status) {
+      where.status = status;
+    }
+
+    const outreaches = await prisma.outreach.findMany({
+      where,
+      include: {
+        creator: true,
+        campaign: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return NextResponse.json(outreaches);
+  } catch (error) {
+    console.error('Get outreaches error:', error);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}
+
+
+src/app/api/outreach/[id]/status/route.ts:
+
+TypeScript
+
+
+import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
+import prisma from '@/lib/prisma';
+import { getUserFromHeaders } from '@/lib/auth';
+import { OutreachStatus } from '@prisma/client';
+
+const updateStatusSchema = z.object({
+  status: z.nativeEnum(OutreachStatus),
+});
+
+export async function PUT(
+  request: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const user = getUserFromHeaders(request.headers);
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const body = await request.json();
+    const data = updateStatusSchema.parse(body);
+
+    // Verify outreach belongs to user's campaign
+    const outreach = await prisma.outreach.findUnique({
+      where: { id: params.id },
+      include: { campaign: true },
+    });
+
+    if (!outreach || outreach.campaign.userId !== user.userId) {
+      return NextResponse.json({ error: 'Outreach not found' }, { status: 404 });
+    }
+
+    // Update status
+    const updated = await prisma.outreach.update({
+      where: { id: params.id },
+      data: { status: data.status },
+      include: {
+        creator: true,
+        campaign: true,
+      },
+    });
+
+    return NextResponse.json(updated);
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return NextResponse.json({ error: 'Invalid request data', details: error.errors }, { status: 400 });
+    }
+
+    console.error('Update outreach status error:', error);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}
+
+
+
+
+
+STEP 7: Testing & Validation
+
+✅ TESTING CHECKLIST
+
+After building each page, verify:
+
+
+
+
+All API calls work with existing backend
+
+
+
+
+Loading states display correctly
+
+
+
+
+Error handling shows user-friendly messages
+
+
+
+
+Responsive design works on mobile (320px, 768px, 1024px, 1440px)
+
+
+
+
+TypeScript compiles without errors
+
+
+
+
+Forms validate inputs correctly
+
+
+
+
+Navigation works between pages
+
+
+
+
+Authentication redirects work
+
+
+
+
+Data persists correctly
+
+
+
+
+Charts render properly
+
+🔧 COMMON ISSUES & SOLUTIONS
+
+"Module not found: @prisma/client"
+
+Bash
+
+
+pnpm prisma:generate
+
+
+"API returns 401 Unauthorized"
+
+•
+Check JWT token in localStorage
+
+•
+Verify Authorization header in API calls
+
+•
+Ensure token hasn't expired
+
+"CORS errors"
+
+•
+Next.js API routes should handle CORS automatically
+
+•
+If using external API, add CORS middleware
+
+"Database connection error"
+
+•
+Verify DATABASE_URL in .env
+
+•
+Check PostgreSQL is running
+
+•
+Ensure database exists
+
+"TypeScript errors"
+
+Bash
+
+
+pnpm prisma:generate  # Regenerate Prisma types
+pnpm tsc --noEmit     # Check for type errors
+
+
+"Charts not rendering"
+
+•
+Ensure Recharts is installed
+
+•
+Check data format matches chart expectations
+
+•
+Verify ResponsiveContainer wraps charts
+
+
+
+
+STEP 8: Deployment to Replit
+
+Replit Configuration
+
+1.
+Create .replit file:
+
+Plain Text
+
+
+run = "pnpm dev"
+entrypoint = "src/app/page.tsx"
+
+[nix]
+channel = "stable-22_11"
+
+[deployment]
+run = ["pnpm", "build", "&&", "pnpm", "start"]
+deploymentTarget = "cloudrun"
+
+
+1.
+Set Environment Variables in Replit Secrets:
+
+•
+Go to "Tools" > "Secrets"
+
+•
+Add all variables from .env
+
+1.
+Connect to Replit PostgreSQL:
+
+•
+Go to "Tools" > "Database"
+
+•
+Create PostgreSQL database
+
+•
+Copy connection string to DATABASE_URL secret
+
+1.
+Run Migrations:
+
+Bash
+
+
+pnpm prisma:generate
+pnpm prisma:migrate
+
+
+1.
+Start Application:
+
+•
+Click "Run" button
+
+•
+Replit will execute pnpm dev
+
+Production Deployment
+
+For production deployment on Replit:
+
+Bash
+
+
+pnpm build
+pnpm start
+
+
+
+
+
+STEP 9: Final Review
+
+Code Quality Checklist
+
+
+
+
+All TypeScript types are properly defined
+
+
+
+
+No any types (except for Prisma JSON fields)
+
+
+
+
+All components have proper prop types
+
+
+
+
+Error boundaries implemented
+
+
+
+
+Loading states for all async operations
+
+
+
+
+Proper error handling in all API routes
+
+
+
+
+Input validation with Zod schemas
+
+
+
+
+Secure authentication (JWT, bcrypt)
+
+
+
+
+Environment variables for all secrets
+
+
+
+
+No hardcoded API keys or secrets
+
+
+
+
+Proper CORS configuration
+
+
+
+
+Rate limiting on API routes (optional)
+
+
+
+
+Database queries optimized
+
+
+
+
+React Query for data fetching
+
+
+
+
+Proper cache invalidation
+
+
+
+
+Responsive design (mobile-first)
+
+
+
+
+Accessibility (ARIA labels, keyboard navigation)
+
+
+
+
+SEO meta tags
+
+
+
+
+Performance optimization (lazy loading, code splitting)
+
+Documentation Checklist
+
+
+
+
+README.md updated with new features
+
+
+
+
+API documentation complete
+
+
+
+
+Component documentation (JSDoc)
+
+
+
+
+Deployment instructions clear
+
+
+
+
+Environment variables documented
+
+
+
+
+Troubleshooting guide updated
+
+
+
+
+🎉 COMPLETION CRITERIA
+
+The project is complete when:
+
+1.
+✅ All 10 pages are built and functional
+
+2.
+✅ Frontend connects to all existing API routes
+
+3.
+✅ New API routes are implemented and working
+
+4.
+✅ TikTok & Instagram mock data is integrated
+
+5.
+✅ Authentication flow works end-to-end
+
+6.
+✅ All forms validate and submit correctly
+
+7.
+✅ Charts and visualizations render properly
+
+8.
+✅ Responsive design works on all screen sizes
+
+9.
+✅ Application deploys successfully to Replit
+
+10.
+✅ No TypeScript or build errors
+
+
+
+
+📚 ADDITIONAL RESOURCES
+
+Documentation
+
+•
+Next.js 14 Docs
+
+•
+shadcn/ui Components
+
+•
+Prisma Docs
+
+•
+TanStack Query
+
+•
+Recharts
+
+•
+React Hook Form
+
+•
+Zod
+
+API References
+
+•
+YouTube Data API v3
+
+•
+Twitch Helix API
+
+•
+TikTok for Developers
+
+•
+Instagram Graph API
+
+
+
+
+🚀 LET'S BUILD!
+
+You now have everything you need to complete the Influencer Automation Platform. Follow the steps in order, prioritize the MVP pages first, and iterate based on testing feedback.
+
+Remember:
+
+•
+Start with the Quick Start (Dashboard, Search, Results)
+
+•
+Test each page thoroughly before moving to the next
+
+•
+Use the existing backend APIs wherever possible
+
+•
+Implement mock data for TikTok & Instagram
+
+•
+Focus on user experience and polish
+

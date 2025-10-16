@@ -1,0 +1,114 @@
+Markdown
+🚀 REPLIT AGENT PROMPT: INTEGRATE & COMPLETE INFLUENCER AUTOMATION PLATFORM
+
+📦 PROJECT STATUS
+
+I have a production-ready backend foundation for an Influencer Outreach Automation Platform, delivered as `influencer-automation.tar.gz`. The backend includes:
+
+✅ Complete Database Schema (Prisma)
+✅ 100-Point Moneyball Scoring System
+✅ YouTube & Twitch API Integrations (fully working)
+✅ Offer Calculator & ROI Projections
+✅ Core API Routes (auth, search, creators, campaigns, offers/calculate)
+✅ Comprehensive Documentation (README, SETUP, PROJECT_SUMMARY)
+
+What's Missing: Complete frontend UI to connect to the existing backend APIs.
+
+🎯 YOUR MISSION
+
+Extract, integrate, and complete the full-stack application by:
+
+1.  Importing the existing backend files from the archive.
+2.  Building the complete frontend using Next.js 14 with App Router and shadcn/ui.
+3.  Connecting the frontend to existing and new API endpoints.
+4.  Completing TikTok & Instagram integrations (placeholders exist).
+5.  Making the application production-ready and deployable.
+
+📋 STEP-BY-STEP INSTRUCTIONS
+
+--- 
+
+### STEP 1: Extract & Setup Project
+
+```bash
+# Extract the archive
+tar -xzf influencer-automation.tar.gz
+
+# Navigate to project
+cd influencer-automation
+
+# Install dependencies
+pnpm install
+
+# Initialize shadcn/ui and add core components
+npx shadcn-ui@latest init
+npx shadcn-ui@latest add button card input badge table dialog dropdown-menu sheet command avatar separator label switch textarea tooltip calendar popover select toast
+
+# Install additional dependencies for frontend functionality
+pnpm install react-hook-form @hookform/resolvers/zod recharts @tanstack/react-query @dnd-kit/core @dnd-kit/sortable jspdf papaparse
+Review existing documentation:
+README.md: Project overview
+SETUP.md: Detailed setup instructions
+PROJECT_SUMMARY.md: Implementation details & roadmap
+STEP 2: Environment Configuration
+Create .env file based on .env.example and fill in your credentials:
+env
+# Database DATABASE_URL="postgresql://user:password@localhost:5432/influencer_db" # Redis (for Bull Queue - optional for basic functionality) REDIS_URL="redis://localhost:6379" # JWT Authentication JWT_SECRET="your-generated-secret-key" NEXTAUTH_SECRET="another-random-secret-key" # Required for NextAuth, even if not fully implemented yet NEXTAUTH_URL="http://localhost:3000" # Platform API Keys YOUTUBE_API_KEY="your-youtube-api-key" TWITCH_CLIENT_ID="your-twitch-client-id" TWITCH_CLIENT_SECRET="your-twitch-client-secret" TIKTOK_API_KEY="your-tiktok-api-key" # Placeholder, requires Business API access INSTAGRAM_ACCESS_TOKEN="your-instagram-token" # Placeholder, requires Graph API access # Storage (Supabase or AWS S3 - optional ) STORAGE_URL="your-storage-url" STORAGE_KEY="your-storage-key" # App Configuration NEXT_PUBLIC_APP_URL="http://localhost:3000" NODE_ENV="development" PORT=3000
+STEP 3: Database Initialization
+Bash
+# Generate Prisma client
+pnpm prisma:generate
+
+# Run database migrations
+pnpm prisma:migrate
+
+# Seed database with sample data (if prisma/seed.ts exists )
+pnpm prisma:seed
+STEP 4: Build Complete Frontend
+The backend APIs are ready. Build the following frontend pages and components, prioritizing the critical pages first. Use shadcn/ui components for a consistent and modern look.
+🎨 DESIGN SYSTEM GUIDELINES
+Maintain consistency across all pages:
+Colors:
+Primary: Blue (#3B82F6)
+Success: Green (#10B981)
+Warning: Yellow (#F59E0B)
+Danger: Red (#EF4444)
+Tiers: S=Purple, A=Blue, B=Green, C=Yellow, D=Red
+Typography:
+Headings: font-bold text-2xl (adjust as needed)
+Body: text-gray-700
+Captions: text-sm text-gray-500
+Spacing:
+Page padding: p-8
+Card padding: p-6
+Gap between elements: gap-4
+🚀 QUICK START (30-minute MVP)
+To see immediate results and get a working demo, build these 3 pages first:
+Dashboard with mock data or basic API calls.
+Search & Discovery form (connects to existing POST /api/search).
+Search Results (connects to existing GET /api/search/:id/creators).
+This provides a functional core to iterate on.
+📊 FRONTEND PAGES TO CREATE (Prioritized)
+🔥 CRITICAL (MVP)
+Dashboard (/dashboard/page.tsx)
+Purpose: Main overview of the platform, key metrics, and quick actions.
+Components Needed: <OverviewStats>, <RecentSearches>, <ActiveCampaigns>, <TierDistributionChart>, <OutreachFunnelChart>, Quick action buttons.
+API Calls: GET /api/analytics/overview (needs to be implemented), GET /api/search?limit=5&sort=recent, GET /api/campaigns?status=ACTIVE&limit=3.
+Search & Discovery (/search/page.tsx)
+Purpose: Create new creator searches with advanced filtering.
+Components Needed: <SearchForm> (keywords, platforms, min/max followers, min ER, language, region), <SearchHistory>, <QuickFilters>.
+API Calls: POST /api/search (Body: { keywords: string[], platforms: Platform[], filters: object }, Returns: { searchId: string, status: 'PROCESSING' }), GET /api/search (Returns: Search[]).
+Validation: Use React Hook Form + Zod schema.
+Search Results (/search/[id]/page.tsx)
+Purpose: Display creators found from a specific search.
+Components Needed: <SearchStatusBanner>, <CreatorGrid> or <CreatorTable> (avatar, name, platform, followers, ER, score, tier, quick actions), <FilterPanel> (tier, score range, platform, sort options), <BulkActions>.
+API Calls: GET /api/search/:id, GET /api/search/:id/creators?page=1&limit=20&tier=PRIORITY&platform=YOUTUBE.
+Real-time Updates: Use polling or WebSocket to update search status.
+Creator Profile (/creators/[id]/page.tsx)
+Purpose: Detailed view of a single creator's profile, scores, and content.
+Components Needed: Header (avatar, name, platform, stats, contact, score, tier, actions), <ScoreBreakdown> (expandable sections with progress bars), Recent Posts Grid, Performance Charts (Recharts: ER trend, view count trend, post frequency), <RedFlagAlert>, Detected Sponsorships list, Notes Section.
+API Calls: GET /api/creators/:id (needs to be implemented), POST /api/creators/:id/refresh (needs to be implemented), PUT /api/creators/:id/notes (needs to be implemented), GET /api/score/breakdown/:id (needs to be implemented).
+⭐ HIGH PRIORITY
+Campaigns List (/campaigns/page.tsx)
+Purpose: Manage all campaigns.
+Components Needed: <CampaignCard> grid (name, game, status, stats, progress bar, quick actions), Filters (status),
