@@ -16,6 +16,7 @@ import CampaignDetail from "@/pages/campaign-detail";
 import OfferCalculator from "@/pages/offer-calculator";
 import ListsPage from "@/pages/lists";
 import AnalyticsPage from "@/pages/analytics";
+import SettingsPage from "@/pages/settings";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -30,6 +31,7 @@ function Router() {
       <Route path="/campaigns/:id" component={CampaignDetail} />
       <Route path="/calculator" component={OfferCalculator} />
       <Route path="/analytics" component={AnalyticsPage} />
+      <Route path="/settings" component={SettingsPage} />
       <Route component={NotFound} />
     </Switch>
   );
