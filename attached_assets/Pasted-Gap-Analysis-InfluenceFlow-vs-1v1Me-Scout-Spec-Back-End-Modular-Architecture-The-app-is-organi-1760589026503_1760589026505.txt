@@ -1,0 +1,71 @@
+Gap Analysis: InfluenceFlow vs. 1v1Me Scout Spec
+
+Back-End:
+
+Modular Architecture: The app is organized with discrete modules (ingestion, processing, scoring, queue) and follows containerization best practices. Docker and Node.js/TypeScript present, and the structure is modular.​
+
+Task Queue: Exists (in-memory/Redis-ready) for async search/batch jobs. Front-end stays responsive during processing. However, TikTok/Instagram jobs frequently hang in “PROCESSING”—this should be fixed for reliability.
+
+Multi-Platform Adapters: There are stubs/integrations for YouTube, Twitch, TikTok, Instagram. Critical MVP data (main profile meta, counts, some metrics) is ingested for YouTube; others need expanded adapters for richer data and Contact Discovery (see below).
+
+Data Normalization: All imported creators are normalized for main metrics, but may lack full 10–12 content samples, contact scraping, or cross-platform identity mapping.
+
+Moneyball Scoring: There is a scoring/ranking system (tiers, scores, % breakdowns in analytics), but not yet with detailed justification or tunable YAML/JSON configs exposed to the admin.
+
+Risk Analysis: Missing automated brand safety, competitor conflict, and bot checks. No evidence of NLP-based content scanning in current build.
+
+Identity Resolution: Lacking—cross-platform handle linking remains a future need.
+
+Offer Engine: There is an “Offer Calculator” with ROI projections (CPV, CPM, reach, budget), but no end-to-end integration with Creator Cards or proposal output.​
+
+Front-End:
+
+Dashboard/KPIs: Responsive dashboard with basic KPIs: total creators, ROI, conversion rates, campaign analytics, but not all MVP shortlist/pipeline stats.​
+
+Search: Functional, with keyword/platform toggling, but filters need to support advanced thresholds (engagement rate, region, tier) and robust search logic (some searches hang or never populate results for TikTok/Instagram).​
+
+Results Display: Candidate creators are listed but don’t have Moneyball score breakdown modal, risk flag icons, or color-coded actionable tiers. Results sometimes incomplete due to backend issues.
+
+Shortlisting: “Lists & Tags” lets you group candidates, which partially replaces manual spreadsheets, but no flagged “shortlisted”/priority cards or dedicated pipeline-management UI.​
+
+Offer Flow, Wizard, and PDF Export: An offer calculator exists but is not fully connected to proposals or automated PDF generation. Manual override/audit, contract generation are not present.
+
+Pipeline Management: Campaign creation exists, but a CRM-like pipeline (statuses, kanban/table view, policy alerts) is not visibly implemented yet.​
+
+Notifications: Webhook triggers are implemented for status changes; centralized policy/legal notification center is missing.
+
+Actionable Replit Prompt: Prioritized Next Steps
+
+text
+# 1v1Me Scout Gap Closure – High Priority Tasks
+
+## Backend
+- [ ] Stabilize async search queue for all platforms. Fix jobs that hang in “PROCESSING,” especially for TikTok/Instagram.
+- [ ] Expand data adapters for ALL platforms. Ensure ingestion of profile meta, last 10–12 content samples, and constructor for business email/social scraping.
+- [ ] Implement full Moneyball Score system with:
+    - JSON/YAML config management for weights/thresholds
+    - Score breakdown storage for modal display
+    - Add risk analysis (NLP for brand safety, competitor flag, fraud/bot checks)
+- [ ] Build Cross-Platform Identity Resolution: link creator records by handle/email/linked socials.
+
+## Frontend
+- [ ] Advance creator card/detail modal:
+    - Show score breakdown with reasons
+    - Display risk flags and actionable tier (color-coded)
+    - Creator samples (thumbnails/latest content)
+- [ ] Add advanced search filters (ER threshold, region, language, tier, niche).
+- [ ] Connect “Offer Calculator” to creator cards and shortlist. Build a step-by-step offer/proposal wizard.
+- [ ] Implement PDF/CSV export for shortlisted pipeline and proposals.
+- [ ] Develop CRM pipeline view (kanban or table) for managing candidates (New, Contacted, Negotiating, Signed, Live).
+- [ ] Centralize system notifications (status changes, policy/ToS alerts, errors).
+
+## General/Product
+- [ ] Finish settings/admin page for dynamic configuration (platforms, weights, notifications).
+- [ ] Remove all “development preview” warnings. Prepare full deployment.
+
+# Workflow
+After each new feature or fix, run end-to-end and regression tests. Document all config changes and provide admin UX for adjusting weights/thresholds.
+
+# Acceptance
+Each requirement from the 1v1Me Scout spec must have a demoable, user-facing output or documented config/infrastructure code in the repo.
+
