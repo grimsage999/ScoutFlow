@@ -3,6 +3,8 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertSearchSchema, insertCampaignSchema } from "@shared/schema";
 import { z } from "zod";
+import { tiktokAPI } from "./platforms/tiktok";
+import { instagramAPI } from "./platforms/instagram";
 
 // Mock creator data generator
 function generateMockCreators(keywords: string[], platforms: string[], filters: any, count: number = 20) {
@@ -133,16 +135,72 @@ export function registerRoutes(app: Express): Server {
         status: "PROCESSING",
       });
       
-      // Simulate async processing
+      // Simulate async processing with platform API integration
       setTimeout(async () => {
-        const mockCreators = generateMockCreators(
-          data.keywords,
-          data.platforms,
-          data.filters || {},
-          20
-        );
+        let allCreatorData: any[] = [];
         
-        for (const creatorData of mockCreators) {
+        // Fetch from platform APIs if selected
+        if (data.platforms.includes('TIKTOK')) {
+          try {
+            const tiktokCreators = await tiktokAPI.searchCreators(
+              data.keywords,
+              data.filters?.minFollowers
+            );
+            allCreatorData = allCreatorData.concat(
+              tiktokCreators.map(c => ({
+                name: c.displayName,
+                platform: 'TIKTOK' as const,
+                subscribers: c.followerCount,
+                avgViews: Math.floor(c.likeCount / c.videoCount),
+                engagementRate: ((c.likeCount / c.videoCount / c.followerCount) * 100).toFixed(2),
+                contentNiche: data.keywords[0] || 'general',
+                email: `${c.username}@tiktok.business`,
+                profileUrl: `https://tiktok.com/@${c.username}`,
+                recentVideos: c.videoCount,
+                bio: c.bio,
+              }))
+            );
+          } catch (error) {
+            console.error('[Search] TikTok API error:', error);
+          }
+        }
+        
+        if (data.platforms.includes('INSTAGRAM')) {
+          try {
+            const instagramCreators = await instagramAPI.searchCreators(
+              data.keywords,
+              data.filters?.minFollowers
+            );
+            allCreatorData = allCreatorData.concat(
+              instagramCreators.map(c => ({
+                name: c.name,
+                platform: 'INSTAGRAM' as const,
+                subscribers: c.followerCount,
+                avgViews: Math.floor(c.followerCount * (c.engagementRate || 4) / 100),
+                engagementRate: (c.engagementRate || 4).toFixed(2),
+                contentNiche: data.keywords[0] || 'general',
+                email: `${c.username}@instagram.business`,
+                profileUrl: `https://instagram.com/${c.username}`,
+                recentVideos: c.mediaCount,
+                bio: c.biography,
+              }))
+            );
+          } catch (error) {
+            console.error('[Search] Instagram API error:', error);
+          }
+        }
+        
+        // Fallback to mock data for other platforms or if no results
+        if (allCreatorData.length === 0) {
+          allCreatorData = generateMockCreators(
+            data.keywords,
+            data.platforms,
+            data.filters || {},
+            20
+          );
+        }
+        
+        for (const creatorData of allCreatorData) {
           const scoreData = calculateMoneyballScore(creatorData);
           
           const creator = await storage.createCreator({
