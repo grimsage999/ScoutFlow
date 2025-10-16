@@ -1,4 +1,4 @@
-import { Home, Search, Users, Briefcase, Calculator, Settings, Folder } from "lucide-react";
+import { Home, Search, Users, Briefcase, Calculator, Settings, Folder, BarChart3 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import {
   Sidebar,
@@ -35,6 +35,12 @@ const menuItems = [
     url: "/campaigns",
     icon: Briefcase,
     testId: "link-campaigns",
+  },
+  {
+    title: "Analytics",
+    url: "/analytics",
+    icon: BarChart3,
+    testId: "link-analytics",
   },
   {
     title: "Offer Calculator",
