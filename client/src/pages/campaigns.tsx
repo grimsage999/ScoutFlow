@@ -1,13 +1,30 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Plus, Briefcase, DollarSign, Users, TrendingUp } from "lucide-react";
 import { useState } from "react";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import type { Campaign } from "@shared/schema";
+
+const campaignSchema = z.object({
+  name: z.string().min(1, "Campaign name is required"),
+  game: z.string().min(1, "Game/niche is required"),
+  budget: z.number().min(100, "Budget must be at least $100"),
+});
+
+type CampaignFormData = z.infer<typeof campaignSchema>;
 
 const statusConfig = {
   DRAFT: { label: "Draft", className: "bg-muted text-muted-foreground" },
@@ -19,6 +36,8 @@ const statusConfig = {
 export default function Campaigns() {
   const [, navigate] = useLocation();
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
+  const [isCreating, setIsCreating] = useState(false);
+  const { toast } = useToast();
 
   const { data: campaigns, isLoading } = useQuery<Campaign[]>({
     queryKey: ["/api/campaigns", { status: statusFilter }],
@@ -29,6 +48,36 @@ export default function Campaigns() {
     },
   });
 
+  const form = useForm<CampaignFormData>({
+    resolver: zodResolver(campaignSchema),
+    defaultValues: {
+      name: "",
+      game: "",
+      budget: 1000,
+    },
+  });
+
+  const createMutation = useMutation({
+    mutationFn: async (data: CampaignFormData) => {
+      const res = await apiRequest("POST", "/api/campaigns", data);
+      return res.json();
+    },
+    onSuccess: (campaign: Campaign) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/campaigns"] });
+      toast({
+        title: "Campaign created",
+        description: "Your campaign has been created successfully",
+      });
+      setIsCreating(false);
+      form.reset();
+      navigate(`/campaigns/${campaign.id}`);
+    },
+  });
+
+  const onSubmit = (data: CampaignFormData) => {
+    createMutation.mutate(data);
+  };
+
   return (
     <div className="p-8 space-y-6">
       <div className="flex items-center justify-between">
@@ -36,10 +85,84 @@ export default function Campaigns() {
           <h1 className="text-3xl font-bold" data-testid="text-page-title">Campaigns</h1>
           <p className="text-muted-foreground mt-1">Manage your influencer outreach campaigns</p>
         </div>
-        <Button onClick={() => navigate("/campaigns/new")} data-testid="button-new-campaign">
-          <Plus className="w-4 h-4 mr-2" />
-          New Campaign
-        </Button>
+        <Dialog open={isCreating} onOpenChange={setIsCreating}>
+          <DialogTrigger asChild>
+            <Button data-testid="button-new-campaign">
+              <Plus className="w-4 h-4 mr-2" />
+              New Campaign
+            </Button>
+          </DialogTrigger>
+          <DialogContent data-testid="dialog-create-campaign">
+            <DialogHeader>
+              <DialogTitle>Create New Campaign</DialogTitle>
+              <DialogDescription>
+                Set up a new influencer outreach campaign
+              </DialogDescription>
+            </DialogHeader>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Campaign Name</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., Spring 2025 Campaign" {...field} data-testid="input-campaign-name" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="game"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Game/Niche</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., Fortnite, Lifestyle" {...field} data-testid="input-campaign-game" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="budget"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Budget ($)</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          placeholder="1000"
+                          {...field}
+                          onChange={(e) => field.onChange(Number(e.target.value))}
+                          data-testid="input-campaign-budget"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <div className="flex gap-2 justify-end">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setIsCreating(false)}
+                    data-testid="button-cancel-campaign"
+                  >
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={createMutation.isPending} data-testid="button-submit-campaign">
+                    {createMutation.isPending ? "Creating..." : "Create Campaign"}
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          </DialogContent>
+        </Dialog>
       </div>
 
       <Card className="p-4">
@@ -80,7 +203,7 @@ export default function Campaigns() {
           <Briefcase className="w-16 h-16 mx-auto mb-4 text-muted-foreground opacity-50" />
           <h3 className="text-lg font-semibold mb-2">No campaigns yet</h3>
           <p className="text-muted-foreground mb-6">Create your first campaign to start reaching out to creators</p>
-          <Button onClick={() => navigate("/campaigns/new")} data-testid="button-create-first-campaign">
+          <Button onClick={() => setIsCreating(true)} data-testid="button-create-first-campaign">
             <Plus className="w-4 h-4 mr-2" />
             Create Campaign
           </Button>
