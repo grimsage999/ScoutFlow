@@ -64,8 +64,10 @@ export default function OfferCalculator() {
   });
 
   const calculateMutation = useMutation({
-    mutationFn: (data: OfferFormData) => 
-      apiRequest("POST", "/api/offers/calculate", data),
+    mutationFn: async (data: OfferFormData) => {
+      const res = await apiRequest("POST", "/api/offers/calculate", data);
+      return res.json();
+    },
     onSuccess: (result: OfferCalculation) => {
       setCalculation(result);
     },

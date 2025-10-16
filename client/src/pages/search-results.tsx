@@ -56,7 +56,7 @@ export default function SearchResults() {
         </Button>
         <div className="flex-1">
           <h1 className="text-3xl font-bold" data-testid="text-page-title">Search Results</h1>
-          {search && (
+          {search && search.keywords && search.platforms && (
             <p className="text-muted-foreground mt-1">
               {search.keywords.join(", ")} • {search.platforms.join(", ")}
             </p>

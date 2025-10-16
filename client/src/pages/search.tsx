@@ -58,8 +58,8 @@ export default function SearchPage() {
   });
 
   const createSearchMutation = useMutation({
-    mutationFn: (data: SearchFormData) => 
-      apiRequest("POST", "/api/searches", {
+    mutationFn: async (data: SearchFormData) => {
+      const res = await apiRequest("POST", "/api/searches", {
         keywords: data.keywords,
         platforms: data.platforms,
         filters: {
@@ -70,7 +70,9 @@ export default function SearchPage() {
           country: data.country,
           targetGame: data.targetGame,
         },
-      }),
+      });
+      return res.json();
+    },
     onSuccess: (search: Search) => {
       queryClient.invalidateQueries({ queryKey: ["/api/searches"] });
       toast({
