@@ -5,6 +5,7 @@ import { insertSearchSchema, insertCampaignSchema } from "@shared/schema";
 import { z } from "zod";
 import { tiktokAPI } from "./platforms/tiktok";
 import { instagramAPI } from "./platforms/instagram";
+import { jobQueue, createSearchJob } from "./queue/job-queue";
 
 // Mock creator data generator
 function generateMockCreators(keywords: string[], platforms: string[], filters: any, count: number = 20) {
@@ -135,97 +136,11 @@ export function registerRoutes(app: Express): Server {
         status: "PROCESSING",
       });
       
-      // Simulate async processing with platform API integration
-      setTimeout(async () => {
-        let allCreatorData: any[] = [];
-        
-        // Fetch from platform APIs if selected
-        if (data.platforms.includes('TIKTOK')) {
-          try {
-            const tiktokCreators = await tiktokAPI.searchCreators(
-              data.keywords,
-              data.filters?.minFollowers
-            );
-            allCreatorData = allCreatorData.concat(
-              tiktokCreators.map(c => ({
-                name: c.displayName,
-                platform: 'TIKTOK' as const,
-                subscribers: c.followerCount,
-                avgViews: Math.floor(c.likeCount / c.videoCount),
-                engagementRate: ((c.likeCount / c.videoCount / c.followerCount) * 100).toFixed(2),
-                contentNiche: data.keywords[0] || 'general',
-                email: `${c.username}@tiktok.business`,
-                profileUrl: `https://tiktok.com/@${c.username}`,
-                recentVideos: c.videoCount,
-                bio: c.bio,
-              }))
-            );
-          } catch (error) {
-            console.error('[Search] TikTok API error:', error);
-          }
-        }
-        
-        if (data.platforms.includes('INSTAGRAM')) {
-          try {
-            const instagramCreators = await instagramAPI.searchCreators(
-              data.keywords,
-              data.filters?.minFollowers
-            );
-            allCreatorData = allCreatorData.concat(
-              instagramCreators.map(c => ({
-                name: c.name,
-                platform: 'INSTAGRAM' as const,
-                subscribers: c.followerCount,
-                avgViews: Math.floor(c.followerCount * (c.engagementRate || 4) / 100),
-                engagementRate: (c.engagementRate || 4).toFixed(2),
-                contentNiche: data.keywords[0] || 'general',
-                email: `${c.username}@instagram.business`,
-                profileUrl: `https://instagram.com/${c.username}`,
-                recentVideos: c.mediaCount,
-                bio: c.biography,
-              }))
-            );
-          } catch (error) {
-            console.error('[Search] Instagram API error:', error);
-          }
-        }
-        
-        // Fallback to mock data for other platforms or if no results
-        if (allCreatorData.length === 0) {
-          allCreatorData = generateMockCreators(
-            data.keywords,
-            data.platforms,
-            data.filters || {},
-            20
-          );
-        }
-        
-        for (const creatorData of allCreatorData) {
-          const scoreData = calculateMoneyballScore(creatorData);
-          
-          const creator = await storage.createCreator({
-            ...creatorData,
-            totalScore: scoreData.totalScore,
-            tier: scoreData.tier,
-          });
-          
-          await storage.createScore({
-            creatorId: creator.id,
-            reachScore: scoreData.reachScore,
-            engagementScore: scoreData.engagementScore,
-            contentScore: scoreData.contentScore,
-            authenticityScore: scoreData.authenticityScore,
-            redFlags: scoreData.redFlags,
-            details: {},
-          });
-          
-          await storage.addCreatorToSearch(search.id, creator.id);
-        }
-        
-        await storage.updateSearchStatus(search.id, "COMPLETED", mockCreators.length);
-      }, 2000);
+      // Create background job for processing
+      const job = await createSearchJob(search.id, data);
+      console.log(`[Search] Created background job ${job.id} for search ${search.id}`);
       
-      res.json(search);
+      res.json({ ...search, jobId: job.id });
     } catch (error) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ error: error.errors });
@@ -242,6 +157,18 @@ export function registerRoutes(app: Express): Server {
       sort: sort as string,
     });
     res.json(creators);
+  });
+
+  // Job Queue endpoints
+  app.get("/api/jobs/:id", async (req, res) => {
+    const job = await jobQueue.getJob(req.params.id);
+    if (!job) return res.status(404).json({ error: "Job not found" });
+    res.json(job);
+  });
+
+  app.get("/api/jobs/stats", async (req, res) => {
+    const stats = await jobQueue.getStats();
+    res.json(stats);
   });
 
   // Creator endpoints

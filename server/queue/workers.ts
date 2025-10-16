@@ -1,0 +1,164 @@
+import { jobQueue, type Job } from "./job-queue";
+import { storage } from "../storage";
+import { tiktokAPI } from "../platforms/tiktok";
+import { instagramAPI } from "../platforms/instagram";
+
+// Helper functions (moved from routes for reusability)
+function generateMockCreators(keywords: string[], platforms: string[], filters: any, count: number = 20) {
+  const creators = [];
+  const tiers = ["S", "A", "B", "C", "D"];
+  const tierWeights = [0.1, 0.2, 0.3, 0.25, 0.15];
+  
+  for (let i = 0; i < count; i++) {
+    const platform = platforms[Math.floor(Math.random() * platforms.length)] as any;
+    const tier = weightedRandom(tiers, tierWeights) as any;
+    const followers = Math.floor(Math.random() * 900000) + 100000;
+    const engagementRate = (Math.random() * 10 + 1).toFixed(2);
+    const score = calculateTierScore(tier);
+    const username = `creator${i + 1}_${platform.toLowerCase()}`;
+    
+    creators.push({
+      platform,
+      platformId: username,
+      username: username,
+      displayName: `Creator ${i + 1} (${keywords[0] || "gaming"})`,
+      bio: `${keywords[0] || "Gaming"} content creator with ${followers.toLocaleString()} followers`,
+      followers,
+      engagementRate,
+      averageViews: Math.floor(followers * (parseFloat(engagementRate) / 100)),
+      totalVideos: Math.floor(Math.random() * 50) + 10,
+    });
+  }
+  
+  return creators;
+}
+
+function weightedRandom<T>(items: T[], weights: number[]): T {
+  const total = weights.reduce((sum, w) => sum + w, 0);
+  let random = Math.random() * total;
+  for (let i = 0; i < items.length; i++) {
+    random -= weights[i];
+    if (random <= 0) return items[i];
+  }
+  return items[items.length - 1];
+}
+
+function calculateTierScore(tier: string): number {
+  const scores: Record<string, number> = { S: 90, A: 75, B: 60, C: 45, D: 30 };
+  return scores[tier] || 50;
+}
+
+function calculateMoneyballScore(creator: any) {
+  const reachScore = Math.min((creator.subscribers / 1000000) * 100, 25);
+  const engagementScore = Math.min(parseFloat(creator.engagementRate) * 2.5, 25);
+  const contentScore = Math.min(Math.random() * 25, 25);
+  const authenticityScore = Math.min(20 + Math.random() * 5, 25);
+  
+  const totalScore = Math.round(reachScore + engagementScore + contentScore + authenticityScore);
+  
+  let tier: "S" | "A" | "B" | "C" | "D";
+  if (totalScore >= 85) tier = "S";
+  else if (totalScore >= 70) tier = "A";
+  else if (totalScore >= 55) tier = "B";
+  else if (totalScore >= 40) tier = "C";
+  else tier = "D";
+  
+  return {
+    totalScore,
+    tier,
+    reachScore: Math.round(reachScore),
+    engagementScore: Math.round(engagementScore),
+    contentScore: Math.round(contentScore),
+    authenticityScore: Math.round(authenticityScore),
+  };
+}
+
+// Register creator search worker
+jobQueue.registerWorker('creator-search', async (job: Job) => {
+  const { searchId, keywords, platforms, filters } = job.data;
+  
+  console.log(`[Worker] Processing creator search job for search ${searchId}`);
+  
+  let allCreatorData: any[] = [];
+  
+  // Fetch from platform APIs if selected
+  if (platforms.includes('TIKTOK')) {
+    try {
+      const tiktokCreators = await tiktokAPI.searchCreators(keywords, filters?.minFollowers);
+      allCreatorData = allCreatorData.concat(
+        tiktokCreators.map(c => ({
+          platform: 'TIKTOK' as const,
+          platformId: c.username,
+          username: c.username,
+          displayName: c.displayName,
+          bio: c.bio,
+          followers: c.followerCount,
+          engagementRate: ((c.likeCount / c.videoCount / c.followerCount) * 100).toFixed(2),
+          averageViews: Math.floor(c.likeCount / c.videoCount),
+          totalVideos: c.videoCount,
+        }))
+      );
+    } catch (error) {
+      console.error('[Worker] TikTok API error:', error);
+    }
+  }
+  
+  if (platforms.includes('INSTAGRAM')) {
+    try {
+      const instagramCreators = await instagramAPI.searchCreators(keywords, filters?.minFollowers);
+      allCreatorData = allCreatorData.concat(
+        instagramCreators.map(c => ({
+          platform: 'INSTAGRAM' as const,
+          platformId: c.username,
+          username: c.username,
+          displayName: c.name,
+          bio: c.biography,
+          followers: c.followerCount,
+          engagementRate: (c.engagementRate || 4).toFixed(2),
+          averageViews: Math.floor(c.followerCount * (c.engagementRate || 4) / 100),
+          totalVideos: c.mediaCount,
+        }))
+      );
+    } catch (error) {
+      console.error('[Worker] Instagram API error:', error);
+    }
+  }
+  
+  // Fallback to mock data for other platforms or if no results
+  if (allCreatorData.length === 0) {
+    allCreatorData = generateMockCreators(keywords, platforms, filters || {}, 20);
+  }
+  
+  // Process and save creators
+  let createdCount = 0;
+  for (const creatorData of allCreatorData) {
+    const scoreData = calculateMoneyballScore(creatorData);
+    
+    const creator = await storage.createCreator({
+      ...creatorData,
+      totalScore: scoreData.totalScore,
+      tier: scoreData.tier,
+    });
+    
+    await storage.createScore({
+      creatorId: creator.id,
+      reachScore: scoreData.reachScore,
+      engagementScore: scoreData.engagementScore,
+      contentScore: scoreData.contentScore,
+      authenticityScore: scoreData.authenticityScore,
+      totalScore: scoreData.totalScore,
+    });
+    
+    await storage.addCreatorToSearch(searchId, creator.id);
+    createdCount++;
+  }
+  
+  // Update search status
+  await storage.updateSearchStatus(searchId, "COMPLETED", createdCount);
+  
+  console.log(`[Worker] Completed creator search job for search ${searchId} - ${createdCount} creators found`);
+  
+  return { createdCount, searchId };
+});
+
+console.log('[Workers] Creator search worker registered');
