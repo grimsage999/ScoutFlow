@@ -44,11 +44,11 @@ export default function ListsPage() {
   const [isCreatingList, setIsCreatingList] = useState(false);
   const [isCreatingTag, setIsCreatingTag] = useState(false);
 
-  const { data: lists } = useQuery<CreatorList[]>({
+  const { data: lists, isLoading: listsLoading, isError: listsError } = useQuery<CreatorList[]>({
     queryKey: ["/api/lists"],
   });
 
-  const { data: tags } = useQuery<Tag[]>({
+  const { data: tags, isLoading: tagsLoading, isError: tagsError } = useQuery<Tag[]>({
     queryKey: ["/api/tags"],
   });
 
@@ -236,7 +236,25 @@ export default function ListsPage() {
         </div>
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {lists && lists.length === 0 && (
+          {listsLoading && (
+            <>
+              {[1, 2, 3].map((i) => (
+                <Card key={i} className="animate-pulse">
+                  <CardContent className="pt-6">
+                    <div className="h-20 bg-muted rounded" />
+                  </CardContent>
+                </Card>
+              ))}
+            </>
+          )}
+          {listsError && (
+            <Card className="col-span-full border-destructive">
+              <CardContent className="pt-6 text-center text-destructive">
+                <p>Failed to load lists. Please try again.</p>
+              </CardContent>
+            </Card>
+          )}
+          {!listsLoading && !listsError && lists && lists.length === 0 && (
             <Card className="col-span-full">
               <CardContent className="pt-6 text-center text-muted-foreground">
                 <Folder className="w-12 h-12 mx-auto mb-2 opacity-50" />
@@ -244,7 +262,7 @@ export default function ListsPage() {
               </CardContent>
             </Card>
           )}
-          {lists?.map((list) => (
+          {!listsLoading && !listsError && lists?.map((list) => (
             <Card key={list.id} data-testid={`card-list-${list.id}`} className="hover-elevate">
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between gap-2">
@@ -358,7 +376,17 @@ export default function ListsPage() {
 
         <Card>
           <CardContent className="pt-6">
-            {tags && tags.length === 0 ? (
+            {tagsLoading ? (
+              <div className="flex flex-wrap gap-2">
+                {[1, 2, 3, 4].map((i) => (
+                  <div key={i} className="h-6 w-24 bg-muted rounded animate-pulse" />
+                ))}
+              </div>
+            ) : tagsError ? (
+              <div className="text-center text-destructive">
+                <p>Failed to load tags. Please try again.</p>
+              </div>
+            ) : tags && tags.length === 0 ? (
               <div className="text-center text-muted-foreground">
                 <TagIcon className="w-12 h-12 mx-auto mb-2 opacity-50" />
                 <p>No tags yet. Create your first tag to categorize creators!</p>

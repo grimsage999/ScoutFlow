@@ -8,9 +8,10 @@ import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
-import { Calculator, TrendingUp, TrendingDown, Minus, DollarSign } from "lucide-react";
+import { Calculator, TrendingUp, TrendingDown, Minus, DollarSign, AlertCircle } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const offerSchema = z.object({
   creatorId: z.string().optional(),
@@ -66,6 +67,9 @@ export default function OfferCalculator() {
   const calculateMutation = useMutation({
     mutationFn: async (data: OfferFormData) => {
       const res = await apiRequest("POST", "/api/offers/calculate", data);
+      if (!res.ok) {
+        throw new Error('Failed to calculate offer');
+      }
       return res.json();
     },
     onSuccess: (result: OfferCalculation) => {
@@ -234,6 +238,14 @@ export default function OfferCalculator() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
+                {calculateMutation.isError && (
+                  <Alert variant="destructive" className="mb-4">
+                    <AlertCircle className="h-4 w-4" />
+                    <AlertDescription>
+                      Failed to calculate ROI. Please check your inputs and try again.
+                    </AlertDescription>
+                  </Alert>
+                )}
                 {!calculation ? (
                   <div className="text-center py-12 text-muted-foreground">
                     <Calculator className="w-16 h-16 mx-auto mb-4 opacity-50" />
