@@ -170,7 +170,6 @@ jobQueue.registerWorker('creator-search', async (job: Job) => {
           engagementScore: scoreData.engagementScore,
           contentScore: scoreData.contentScore,
           authenticityScore: scoreData.authenticityScore,
-          totalScore: scoreData.totalScore,
         });
         
         await storage.addCreatorToSearch(searchId, creator.id);

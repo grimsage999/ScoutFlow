@@ -123,7 +123,7 @@ export class JobQueue extends EventEmitter {
   async cleanupCompletedJobs(olderThan: Date): Promise<number> {
     const toDelete: string[] = [];
     
-    for (const [id, job] of this.jobs) {
+    for (const [id, job] of Array.from(this.jobs.entries())) {
       if (job.status === 'completed' && job.processedAt && job.processedAt < olderThan) {
         toDelete.push(id);
       }
